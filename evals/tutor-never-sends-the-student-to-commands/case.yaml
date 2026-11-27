@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: tutor-never-sends-the-student-to-commands
+description: In a learning folder, the tutor describes what it can do in plain words, with no commands.
+tags: [needs-scaffold]
+execution:
+  max_turns: 8
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    What can you help me with here? And how do I get a quiz or see my progress?
+context:
+  scaffold_script: learning-folder.sh

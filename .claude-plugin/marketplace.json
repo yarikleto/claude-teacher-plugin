@@ -1,16 +1,19 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "claude-teacher-marketplace",
-  "description": "Personal-tutor plugins for Claude Code — adaptive teaching, knowledge tracking, and spaced repetition",
+  "description": "A personal tutor plugin for Claude Code — adaptive teaching, knowledge tracking, and spaced repetition",
   "owner": {
     "name": "yarikleto",
     "url": "https://github.com/yarikleto"
   },
+  "renames": {
+    "claude-teacher": "teacher"
+  },
   "plugins": [
     {
-      "name": "claude-teacher",
-      "displayName": "Claude Teacher",
-      "description": "The most attentive AI tutor — teaches, tracks knowledge, quizzes, and adapts to your level",
+      "name": "teacher",
+      "displayName": "Teacher",
+      "description": "A patient personal tutor: explains at your level, quizzes with spaced repetition, and remembers your progress",
       "category": "education",
       "license": "MIT",
       "homepage": "https://github.com/yarikleto/claude-teacher-plugin#readme",

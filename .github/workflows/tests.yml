@@ -7,7 +7,11 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # macOS runs the hooks with its Bash 3.2 and BSD tools.
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,7 +20,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Hook and demo tests (Node)
+      - name: Demo template tests (Node)
         run: node --test tests/demo.test.cjs
-      - name: Hook tests (Python)
+      - name: Hook, save helper and repository rule tests (Python)
         run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Shell script checks
+        if: runner.os == 'Linux'
+        run: shellcheck --severity=warning --exclude=SC2034 hooks/*.sh hooks/lib/*.sh
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code
+      - name: Validate the plugin and the marketplace
+        run: |
+          claude plugin validate .claude-plugin/plugin.json --strict
+          claude plugin validate . --strict

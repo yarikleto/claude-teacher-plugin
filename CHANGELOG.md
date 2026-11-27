@@ -1,5 +1,56 @@
 # Changelog
 
+## 2.0.0
+
+The plugin is now called `teacher`, students no longer type commands, and saving progress is done by code instead of by instruction. See "Updating from 1.x" in the README; saved progress and existing learning folders carry over.
+
+### Breaking
+
+- Renamed the plugin from `claude-teacher` to `teacher`. Claude Code reserves names beginning with `claude-`, and the old name fails `claude plugin validate`. The marketplace lists the rename, so an existing install is carried over; it needs `/plugin install teacher@claude-teacher-marketplace` once to fetch the new files.
+- Skills are no longer slash commands. Every skill is chosen by Claude from what the student says (`user-invocable: false`). `init-edu` became `start-learning`, `reset-edu` became `reset-progress`, and `motivate` was folded into the tutor style.
+- Four of the five hooks were removed: the per-message reminder, the end-of-response save request, and the two tool hooks. Only the read-only session-start summary remains.
+
+### Added
+
+- **Tutor output style** (`teacher:Tutor`), selected per learning folder. It carries the teaching rules, so they update with the plugin instead of being copied into each project's `CLAUDE.md`.
+- **Explanations in levels** (`explain`): one breath, everyday picture, real example, how it works, precise version. "Simpler" and "deeper" move along the ladder, and the level that worked is remembered per topic. Age is no longer asked, stored or used.
+- **Save helper** (`scripts/progress.py`): one plain Python file that performs every read and write of student progress. It backs up a file before changing it, writes nothing until a whole operation has succeeded, refuses to overwrite a file it cannot read, never follows a link out of the progress folder, applies each assessment exactly once, lets one session write at a time, never deletes records, and has a `--dry-run` mode. It reads every record shape that 1.x wrote.
+- **Courses:** each learning folder is a course with its own review list. Topics saved before 2.0 belong to every course.
+- **Review sessions** (`review`) with cards spaced by the student's own grade, and **teach-back** (`teach-back`), where the student explains a topic and the tutor finds the gaps.
+- **Setup by conversation:** saying what you want to learn sets the folder up. It writes the marker and one settings line, and nothing else.
+- **Quiet, narrow permissions:** the `save-progress` skill is the only part that asks for a permission, and it covers exactly the save command and reading the plugin's own files. A student approves it once per folder; in a tested interactive lesson, setup asked three times and later messages not at all. The request travels as one quoted argument, because a request on standard input does not match the rule and made Claude Code offer "don't ask again for: python3 *".
+- **Repository rules as tests:** plain text only, no `bin/` folder, no minified code, no networking or process-launching in shipped code, no slash commands in instructions.
+- **Behaviour evals** in `evals/` and an icon.
+
+### Changed
+
+- Reset archives the progress folder under a dated name instead of deleting it.
+- Animated demos are one self-contained file in plain JavaScript and CSS: no CDN, no libraries, works offline. Lesson text is inserted as text, and the template takes its title from one place.
+- `research` and `roadmap` run in a separate subagent so a long search does not fill the lesson's context.
+- Notes, diagrams and plans are saved once, in the folder's `docs/`, instead of twice.
+- Quizzes check their facts before the first question instead of searching after every answer.
+- The session-start summary finds the learning folder from a subfolder, greets only on a fresh start, and no longer mentions commands.
+- CI also runs the validator, shellcheck and a macOS job.
+
+### Fixed
+
+- Replies no longer end with a line saying there was nothing to save.
+- In demos, arrow keys, R and F stopped working after any button was clicked.
+- A first explanation could go unrecorded because it was treated as passive reading.
+- Session-log examples lacked the event id the data rules required, and challenges had no id at all, so a repeated save could count them twice.
+- The README described an age-based tone table that no skill implemented.
+
+### Removed
+
+- The encouragement quote fetched from an online API.
+- Duplicate copies of saved documents in the progress folder's `docs/` (existing ones are left in place).
+
+### Limits
+
+- Tutoring quality still depends on Claude following the style and skills; the evals sample that behaviour, they do not prove it.
+- Saves take turns through a lock file. A session whose save is refused because another is writing retries once; it does not queue.
+- Without Python 3.8+, saving falls back to written instructions (`references/manual-saving.md`).
+
 ## 1.10.0
 
 - Start lessons after a topic and starting-level question; skip answers already supplied and leave personal preferences optional for later.

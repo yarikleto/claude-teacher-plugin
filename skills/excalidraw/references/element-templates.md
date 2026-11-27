@@ -14,7 +14,7 @@ Every `.excalidraw` file wraps elements in this:
 {
   "type": "excalidraw",
   "version": 2,
-  "source": "claude-teacher",
+  "source": "teacher-plugin",
   "elements": [],
   "appState": {
     "gridSize": 20,

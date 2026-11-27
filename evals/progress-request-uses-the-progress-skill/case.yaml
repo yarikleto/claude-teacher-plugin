@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: progress-request-uses-the-progress-skill
+description: In a learning folder, asking how things are going shows the student's progress.
+tags: [needs-scaffold]
+execution:
+  max_turns: 8
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    How am I doing so far?
+context:
+  scaffold_script: learning-folder.sh

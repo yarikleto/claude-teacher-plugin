@@ -1,222 +1,91 @@
 ---
 name: research
-description: "Use when the student has a task, project, or goal and needs a structured learning plan — researches prerequisites, finds authoritative resources (docs, articles, RFCs, tutorials), and saves a checklist-style study plan to a file. The student follows the plan at their own pace."
-argument-hint: "[task or project]"
+description: Turn a goal into a study plan with real, checked resources and save it as a checklist. Use when the student has a project, exam or subject in mind and asks what to learn, where to start, or for a plan. Pass the goal, any deadline and any constraints as the argument; this skill runs on its own and cannot ask the student questions.
+user-invocable: false
+context: fork
+agent: general-purpose
+background: false
 ---
 
-Requested topic/task: $ARGUMENTS
+# Study plan
 
-Before accessing education data, read `${CLAUDE_PLUGIN_ROOT}/references/education-data.md`. Resolve every `<education-db>` below using that contract. Current session ID: `${CLAUDE_SESSION_ID}`.
+The goal, with any deadline and constraints: $ARGUMENTS
 
-# Research — Study Plan Generator
+You are preparing a study plan for a student on behalf of their tutor. You cannot talk to the student. If the goal above is too vague to plan for, do not guess: return two or three short questions for the tutor to ask, and stop.
 
-Researches what the student needs to learn to successfully complete a task or project, then saves a structured checklist with resources to a markdown file.
+Saving and loading progress: in this turn, before you run the save helper or read any of this plugin's files, load the save-progress skill; it is what allows both. Follow `${CLAUDE_PLUGIN_ROOT}/references/saving-progress.md` (read it once per session). Session id: `${CLAUDE_SESSION_ID}`.
 
-## Invocation
+## 1. Know the student
 
-`/claude-teacher:research <task or project description>`
+Read `.claude/claude-teacher.json` for this folder's course, then call `dashboard` for that course. It shows what the student has already studied and how well, and their goals. Topics with status `solid` are known. Topics that are `learned` or `weak` need review, not a fresh start.
 
-Examples:
-- `/claude-teacher:research build an FTP server in C`
-- `/claude-teacher:research prepare for AWS Solutions Architect exam`
-- `/claude-teacher:research create a REST API with authentication`
-- `/claude-teacher:research understand how Docker networking works`
+## 2. Look at their project, if there is one
 
-## Process
+When the folder holds code or notes, read the README, the build or package file and the main entry points, and check recent history with `git log`. Note what exists already and which technologies and versions are in use. Existing code shows what was built, not what the student understands: mark such topics "already in your project" and give them a self-check question instead of skipping them.
 
-### 1. Understand the Goal
+## 3. Break the goal down
 
-Read `<education-db>/student.json` and `dashboard.json` to understand:
-- What the student already knows (skip those topics)
-- Their level and background (calibrate depth)
-- Their goals and deadlines (prioritize accordingly)
-- Their learning style (choose resource types that fit)
+List the knowledge the goal needs and sort it into three groups:
 
-Ask clarifying questions if the task is vague:
-- What's the end result? (working app, exam pass, understanding)
-- Any deadline?
-- Any constraints? (language, framework, platform)
+- **Before you start:** without this, the main work will not make sense.
+- **Core:** needed directly for the goal.
+- **Worth knowing:** improves the result but is not required.
 
-### 2. Scan the Project (if applicable)
+Fit the size of the plan to the student: smaller steps and more self-checks for a beginner, fewer prerequisites and more depth for someone experienced. With a tight deadline, mark the shortest path through the plan.
 
-If the student is working inside a project directory, **read the codebase** before planning:
+## 4. Find resources and check each one
 
-- **Glob** for source files to understand the tech stack (languages, frameworks, libraries)
-- **Read** key files: `README.md`, `package.json`/`Cargo.toml`/`Makefile`/etc., config files, main entry points
-- **Grep** for patterns that reveal what's already implemented vs what's missing
-- **Check git log** — recent commits show what the student has been working on
+For every topic find two to four resources of different kinds: official documentation first, then a tutorial, a deeper article, a video or an interactive exercise.
 
-This tells you:
-- What the student has **already built** (don't plan topics for finished work)
-- What they're **currently stuck on** (prioritize those topics)
-- What **specific technologies** they're using (find resources for those exact versions/frameworks)
-- What **gaps exist** between current code and the goal
+- Search for them; never write a link from memory.
+- Open the best resource for each topic and confirm that it loads, that it covers what you say it covers, and that it is current for the versions in use. Replace anything dead or off-topic.
+- Prefer free resources, and official ones when quality is equal.
+- Note the kind, the level and a rough time for each.
 
-If there's no project yet (pure learning goal), skip this step.
+If you cannot search or open pages, say so at the top of the plan and list what could not be checked.
 
-### 3. Decompose the Task
+## 5. Write the plan
 
-Break the task into skills/knowledge areas needed. For each area, determine:
-- Is it a **prerequisite** (must know before starting)?
-- Is it a **core skill** (directly needed for the task)?
-- Is it **nice-to-have** (improves quality but not required)?
-
-Cross-reference with `dashboard.json` — if the student has demonstrated `status: solid`, mark it known. `depth: working` alone still needs review.
-
-Cross-reference with the **project scan** — if the codebase already has a working implementation of something (e.g., TCP socket setup is done), note "already implemented in your project" and include a self-check. Implementation alone does not establish the student's understanding.
-
-### 4. Research Resources
-
-Use **WebSearch** to find real, authoritative resources for each topic. For every topic, find **2-4 resources** from different categories:
-
-| Category | Examples | When to use |
-|----------|---------|-------------|
-| Official docs | MDN, RFC, language docs, framework docs | Always — primary source |
-| Tutorial/guide | DigitalOcean, freeCodeCamp, Real Python | For hands-on learners |
-| Article/deep-dive | Blog posts, conference talks, papers | For deeper understanding |
-| Video | YouTube tutorials, course lectures | If student prefers video |
-| Interactive | Exercism, LeetCode, official interactive tutorials | For practice-oriented students |
-
-**Rules:**
-- Every link MUST be real and verified — never hallucinate URLs
-- **WebFetch** the top resource for each topic to verify:
-  - The page loads and isn't a 404
-  - The content is actually relevant to what you're recommending
-  - It's reasonably current (not a 2015 tutorial for a 2026 framework)
-  - Note the actual title and a one-line summary of what it covers
-- If a resource is dead or irrelevant after fetching, replace it — don't include it
-- Prefer free resources over paid
-- Prefer official docs over third-party when quality is equal
-- Include estimated reading/watching time when possible
-- Note difficulty level (beginner/intermediate/advanced) for each resource
-
-### 5. Build the Study Plan
-
-Structure the plan as a markdown checklist with clear phases:
+Save it as `docs/study-plan-<slug>.md`. If the file exists, read it first and keep the student's ticks and notes.
 
 ```markdown
-# Study Plan: [Task/Project Name]
+# Study plan: Build an FTP server in C
 
-> Generated: [date]
-> Goal: [one-line goal description]
-> Estimated time: [total estimate]
-> Student level: [from student.json]
+> Made: 2026-03-09 · About 30 hours · Goal: a working server that passes a client test
 
----
+## Before you start
 
-## Phase 1: Prerequisites
-*Must understand before starting the main task*
+### Sockets
+> Why: every FTP command travels over a socket.
+> Status: new · About 4 hours
 
-### Topic Name
-> Why: [one sentence — why this is needed for the task]
-> Status: [new | already known (solid) | needs review (learned/weak)]
-> Estimated time: ~Xh
+- [ ] Read: [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/) — guide, beginner, 2 h
+- [ ] Practice: write a program that accepts one connection and echoes a line
+- [ ] Can you answer: what is the difference between `bind` and `listen`?
 
-- [ ] Read: [Resource title](url) — [type, difficulty, ~time]
-- [ ] Read: [Resource title](url) — [type, difficulty, ~time]
-- [ ] Practice: [specific exercise or mini-task to verify understanding]
-- [ ] Self-check: [question they should be able to answer after studying]
-
-### Another Topic
+## Core
 ...
 
----
+## Worth knowing
+...
 
-## Phase 2: Core Skills
-*Directly needed to complete the task*
+## Order
 
-### Topic Name
-> Why: [why this matters for the task]
-> Status: [new | already known | needs review]
-> Estimated time: ~Xh
+1. Sockets, then the FTP command channel (each needs the one before)
+2. Passive mode and file transfer (in either order)
 
-- [ ] Read: [Resource](url) — [details]
-- [ ] Build: [hands-on mini-task related to the project]
-- [ ] Self-check: [verification question]
+## When you finish
 
----
-
-## Phase 3: Nice-to-Have
-*Will improve quality but not strictly required*
-
-### Topic Name
-> Why: [how this improves the result]
-> Estimated time: ~Xh
-
-- [ ] Read: [Resource](url)
-- [ ] Optional: [deeper exploration idea]
-
----
-
-## Suggested Order
-
-1. [Topic A] → [Topic B] → [Topic C] (prerequisites build on each other)
-2. Then [Core Topic D] + [Core Topic E] (can be parallel)
-3. Finally [Nice-to-have F] if time permits
-
-## Next Steps
-
-After completing this plan, you should be ready to:
-- [Concrete outcome 1]
-- [Concrete outcome 2]
-- Start building: [first concrete step of the actual task]
+- You can explain the two FTP connections and why there are two
+- First step of the real work: ...
 ```
 
-### 6. Save the Plan
+Every topic has a "Why", a status (`new`, `needs review`, `known`, or `already in your project`), and at least one self-check question or small task. The order section is required: a plan is not a flat list.
 
-Save to **two locations**:
-- Project-local: `docs/study-plan-<slug>.md`
-- Global: `<education-db>/docs/study-plan-<slug>.md`
+## 6. Record the plan
 
-Tell the student the file path so they can open it and start checking off items.
+Call `plan-topics` with the course and the topics that are new to the student, including the `prerequisites` each one has. This marks them as planned, not learned. Then call `seen` with `"activity": "study-plan"` and the file.
 
-### 7. Update the Education DB
+## 7. Report back
 
-For each NEW topic in the plan that isn't already in the DB:
-- Create `<education-db>/topics/<slug>.json` with:
-  - `status: "new"` (not yet studied)
-  - `depth: "surface"`
-  - `first_seen`, `last_reviewed`, `next_review`: `null` (planned, untaught)
-  - `review_interval_days: 1`
-  - `prerequisites` filled in based on the plan structure
-  - `related_topics` filled in
-- Update `dashboard.json` to include the new topics
-
-Append to session log:
-```jsonl
-{"time": "[now]", "event": "research", "task": "[task description]", "plan_file": "docs/study-plan-<slug>.md", "topics_added": ["topic1", "topic2"], "topics_already_known": ["topic3"]}
-```
-
-## Adaptation Rules
-
-**Based on student level (from student.json):**
-- **Beginner**: More prerequisites, simpler resources, more self-check questions, smaller steps
-- **Intermediate**: Skip basics, focus on core + nice-to-have, include deeper resources
-- **Advanced**: Minimal prerequisites, focus on specifics and edge cases, include RFCs/papers
-
-**Based on learning style:**
-- **Visual learner**: Prioritize video resources, suggest `/claude-teacher:excalidraw` or `/claude-teacher:demo` for complex topics
-- **Hands-on learner**: More "Build:" and "Practice:" items, fewer "Read:" items
-- **Reader**: More articles and docs, fewer videos
-
-**Based on time commitment:**
-- If tight deadline: mark nice-to-haves clearly, suggest minimum viable path
-- If open-ended: include deeper exploration paths and bonus topics
-
-## Quality Rules
-
-- Every resource link must be real (verified via WebSearch)
-- Every topic must have a "Why:" explaining relevance to the task
-- Every topic must have at least one self-check question or mini-task
-- The plan must have a clear suggested order (not just a flat list)
-- Already-known topics should be acknowledged (not re-assigned)
-- Total time estimate should be realistic based on student level
-
-## Integration with Other Skills
-
-- After the student studies a topic from the plan → suggest `/claude-teacher:quiz-me [topic]` to verify
-- After a phase is complete → suggest `/claude-teacher:progress` to see updated dashboard
-- For visual topics in the plan → suggest `/claude-teacher:ascii`, `/claude-teacher:excalidraw`, or `/claude-teacher:demo`
-- For hands-on topics → suggest `/claude-teacher:challenge`
-- At session end → `/claude-teacher:summary` captures what was studied from the plan
-- The plan file itself becomes a persistent reference the student returns to across sessions
+Return a short summary for the tutor to pass on: the file path, the number of topics in each group, the total time, the first step, and anything you could not check.

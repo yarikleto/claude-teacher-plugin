@@ -20,6 +20,32 @@ teach_json() {
     cwd)
       jq -r '.cwd | select(type == "string")'
       ;;
+    source)
+      jq -r '.source | select(type == "string")'
+      ;;
+    course-id)
+      jq -r '.course | select(type == "string") | select(test("^[a-z0-9]+(-[a-z0-9]+)*$"))'
+      ;;
+    profile-fields|overview-fields|marker-fields)
+      # One JSON object from a file, cut down to the few fields the summary
+      # shows. Fixed filters keep this working on jq 1.5.
+      local fields
+      case "$operation" in
+        profile-fields) fields='{name}' ;;
+        overview-fields) fields='{last_session, current_topic}' ;;
+        marker-fields) fields='{topic, course}' ;;
+      esac
+      jq -ecs "
+        if length == 1 and (.[0] | type == \"object\") then
+          .[0] | $fields
+        else
+          empty
+        end
+      " "$1"
+      ;;
+    session)
+      jq -r '.session_id | select(type == "string") | select(test("^[A-Za-z0-9_-]{1,80}$"))'
+      ;;
     main-payload)
       jq -se '
         length == 1 and (.[0] | type == "object" and .agent_id == null)
@@ -31,6 +57,9 @@ teach_json() {
           .[0] | type == "object" and ((has("enabled") | not) or .enabled == true)
         )
       ' "$1" >/dev/null
+      ;;
+    marker-version)
+      jq -r '.schema_version | if type == "number" then floor else 1 end' "$1"
       ;;
     object)
       jq -ecs '
@@ -49,26 +78,8 @@ teach_json() {
         }
       }'
       ;;
-    source-file)
-      jq -r '.tool_input.file_path | select(type == "string")'
-      ;;
-    command)
-      jq -r '.tool_input.command | select(type == "string")'
-      ;;
-    error)
-      jq -r '.error | select(type == "string")'
-      ;;
-    interrupt)
-      jq -r '.is_interrupt // false'
-      ;;
-    stop-active)
-      jq -r '.stop_hook_active // false'
-      ;;
-    has-message)
-      jq -e '.last_assistant_message | type == "string" and length > 0' >/dev/null
-      ;;
     review-files)
-      local directory="$1" today="$2" profile="$3" dashboard="$4"
+      local directory="$1" today="$2" profile="$3" dashboard="$4" marker="$5"
       local topic_file
 
       for topic_file in "$directory"/*.json; do
@@ -78,6 +89,7 @@ teach_json() {
         --arg today "$today" \
         --argjson profile "$profile" \
         --argjson dashboard "$dashboard" \
+        --argjson marker "$marker" \
         -f "$SCRIPT_DIR/lib/review-context.jq"
       ;;
     *)

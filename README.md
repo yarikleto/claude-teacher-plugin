@@ -1,492 +1,349 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Claude Teacher — The AI tutor plugin for Claude Code" width="100%"/>
+  <img src="assets/banner.svg" alt="Teacher — a patient personal tutor for Claude Code" width="100%"/>
+</p>
+
+<h3 align="center">Stop copying answers. Start actually learning.</h3>
+
+<p align="center">
+  Teacher turns Claude Code into a tutor that explains at your level,<br/>
+  makes you do the thinking, and remembers what you learned.<br/>
+  <strong>No commands to learn. You just talk.</strong>
 </p>
 
 <p align="center">
-  <strong>The most attentive AI tutor for Claude Code</strong><br/>
-  Teaches any subject by guiding, not giving answers. Tracks your knowledge across sessions.<br/>
-  Quizzes with spaced repetition. Catches wrong reasoning. Adapts to you.
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Claude_Code-plugin-4ea8de?style=flat-square" alt="Claude Code plugin"/></a>
+  <a href="#what-you-can-say"><img src="https://img.shields.io/badge/skills-17-f0c040?style=flat-square" alt="17 skills"/></a>
+  <a href="#the-one-hook"><img src="https://img.shields.io/badge/hooks-1-c084fc?style=flat-square" alt="1 hook"/></a>
+  <a href="#is-it-safe"><img src="https://img.shields.io/badge/source-100%25_plain_text-4ecca3?style=flat-square" alt="100% plain text source"/></a>
+  <a href="https://github.com/yarikleto/claude-teacher-plugin/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/yarikleto/claude-teacher-plugin/tests.yml?style=flat-square&label=tests" alt="Tests"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8b93ad?style=flat-square" alt="MIT license"/></a>
 </p>
 
 <p align="center">
-  <a href="#quick-start"><img src="https://img.shields.io/badge/Claude_Code-plugin-blue?style=flat-square" alt="Claude Code Plugin"/></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT License"/></a>
-  <a href="#skills"><img src="https://img.shields.io/badge/skills-15-orange?style=flat-square" alt="15 Skills"/></a>
-  <a href="#hooks"><img src="https://img.shields.io/badge/hooks-5-purple?style=flat-square" alt="5 Hooks"/></a>
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#how-it-explains">How it explains</a> ·
+  <a href="#what-you-can-say">What you can say</a> ·
+  <a href="#how-it-remembers">How it remembers</a> ·
+  <a href="#is-it-safe">Is it safe?</a> ·
+  <a href="#updating-from-1x">Updating from 1.x</a>
 </p>
 
----
+<br/>
 
-## Why Claude Teacher?
+<p align="center">
+  <img src="assets/lesson.svg" alt="A first lesson: the student says they want to learn Python, the tutor explains what a variable is with a simple picture, asks one question, and schedules a review for tomorrow" width="100%"/>
+</p>
 
-Most AI tools give you the answer and move on. **Claude Teacher makes you earn it** — through the Socratic method, targeted quizzes, and challenges designed around your specific misunderstandings.
+## Why Teacher
 
-**Works for any subject** — CS, math, finance, psychology, history, exam prep, side projects. Not just programming.
+Most AI tools hand you the answer and move on. A week later it is gone. Teacher is built around the opposite idea: you understand it, you use it, and it comes back just before you would forget it.
 
-**It keeps a persistent learning record.** Your progress, misconceptions, and learning style persist across sessions and projects. Come back next week — the tutor picks up exactly where you left off, quizzes you on what's overdue, and skips what you already know.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🪜 Your level, not a lecture</h3>
+      Every idea starts as one sentence a five-year-old could follow and climbs only as far as you want. Say <b>“simpler”</b> or <b>“deeper”</b> at any time.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🧠 You do the thinking</h3>
+      For exercises you get one question or one hint at a time, never the finished solution. Then one short check to see that it landed.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🗓️ It remembers for you</h3>
+      What you learned, what you got wrong and what is due for review are kept between lessons. Topics return on a schedule that doubles each time you pass.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🎯 Aims at your weak spots</h3>
+      When you get something wrong, it notes what you actually said. The next quiz starts exactly there.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🎨 Shows, not only tells</h3>
+      Quick sketches in the chat, editable diagrams, and animated step-by-step lessons that open in your browser and work offline.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🔒 Nothing hidden</h3>
+      Every file is plain text you can read. Your progress stays in one folder on your computer. No binaries, no downloads.
+    </td>
+  </tr>
+</table>
 
----
+Works for any subject: programming, maths, finance, languages, history, exam preparation, a side project.
 
-## Quick Start
+## Quick start
 
-Open Claude Code in the folder where you want to learn. Paste these commands into the Claude Code conversation, one at a time:
+**1. Install.** Open Claude Code in the folder where you want to learn and paste:
 
-1. Add Claude Teacher to the available plugins:
+```text
+/plugin install teacher --marketplace yarikleto/claude-teacher-plugin
+```
 
-   ```text
-   /plugin marketplace add yarikleto/claude-teacher-plugin
-   ```
+When Claude Code asks where to install, choose **Project**.
 
-2. Install it. When Claude asks where to install, choose **Project**:
+**2. Say what you want to learn.**
 
-   ```text
-   /plugin install claude-teacher@claude-teacher-marketplace
-   ```
+> *I want to learn Python. I'm starting from scratch.*
 
-3. Start your learning setup:
-
-   ```text
-   /claude-teacher:init-edu
-   ```
-
-Claude asks what you want to learn and whether you've tried it before, then starts the first lesson. If you've already answered, it skips those questions. You can add personal preferences later.
-
-If the setup command isn't visible after installation, enter `/reload-plugins` and try again. These steps use Claude Code's [built-in plugin installer](https://code.claude.com/docs/en/discover-plugins).
-
-> Teaching instructions are added only to folders where you run `/claude-teacher:init-edu`. Your other projects keep their usual behavior.
-
-## Requirements
-
-- Claude Code installed and signed in, with permission to read and write your learning files. This release's plugin integration is validated with **2.1.260**.
-- Network access for source research and the demo's CDN libraries. Missing research tools are disclosed; teaching can continue from verified material.
-
-Extra hook reminders use existing local tools when available. They are not a setup task for the student; technical details are in [Hooks](#hooks). The plugin does not install helper software.
-
----
-
-## What Happens After Setup
-
-Teaching mode is active in initialized projects and respects your pace and requests to pause. Just talk to Claude:
-
-> *"Explain compound interest"* or *"Teach me about TCP sockets"* or *"Help me understand recursion"*
-
-The tutor will:
-
-1. Research new or uncertain claims using authoritative sources and provide links
-2. Explain using analogies from **your** interests
-3. Adapt tone and vocabulary to your demonstrated understanding and preferences; age is optional
-4. Start with clear, friendly explanations and adapt to the teacher style you prefer
-5. Quiz you after 2-3 concepts
-6. Ask "explain your thinking" to catch right-answer-wrong-reasoning
-7. Record new learning evidence in your local progress files
-8. Save new evidence during the lesson and give a recap when you say you are finished
-
-These are instructions Claude follows using its tools, with or without hook reminders. A save is complete only after the files are written successfully; Claude should tell you if saving fails. You can also ask “show my progress” or use the explicit skill commands below.
-
----
-
-## Skills
-
-### `/claude-teacher:init-edu` — Onboarding & Project Setup
+That is the whole setup. The tutor asks at most one or two questions, tells you where your progress will be kept, and starts the first lesson. There is no questionnaire and it never asks your age.
 
 <details>
-<summary>Full onboarding in one command</summary>
+<summary>On Claude Code older than 2.1.275, or if nothing happens</summary>
 
-**Two starting questions, only if you haven't already answered:**
+<br/>
 
-- What would you like to learn or build?
-- Have you tried it before, or are you starting from scratch?
+Older versions install in two steps:
 
-“Not sure” is fine. Claude starts gently and adjusts from your answers. Your name, age, interests, goals, and preferred teacher style are optional; share them when useful rather than completing a long questionnaire first.
+```text
+/plugin marketplace add yarikleto/claude-teacher-plugin
+/plugin install teacher@claude-teacher-marketplace
+```
 
-Setup uses Claude Code's available tools. There is no required dependency diagnostic or technical mode to choose. The project instructions tell Claude to load earlier progress, suggest relevant reviews, and save new learning even when hooks are unavailable.
-
-**Project setup:**
-- `CLAUDE.md` — a managed teaching block, preserving existing project instructions; the personal profile stays in the global DB
-- `.claude/claude-teacher.json` — marks the folder as a learning project, which is what activates the hooks
-- `.claude/settings.json` — adds Explanatory output style if none is already selected, preserving other settings and hooks
-- `docs/` — directory for saved explanations
-- Global education DB at `~/.local/share/claude-education/`
+If the tutor does not respond after installing, enter `/reload-plugins` and say what you want to learn again.
 
 </details>
 
-### `/claude-teacher:quiz-me [topic]` — Adaptive Quizzes
+> **Coming from `claude-teacher` 1.x?** Your progress carries over. See [Updating from 1.x](#updating-from-1x).
 
-```
-> /claude-teacher:quiz-me personal finance
+## How it explains
 
-Q1 (medium): What is the difference between a Roth IRA and a Traditional IRA?
+<p align="center">
+  <img src="assets/ladder.svg" alt="The explanation ladder: in one breath, everyday picture, real example, how it works, precise version" width="100%"/>
+</p>
 
-  a) Roth is pre-tax, Traditional is post-tax
-  b) Roth is post-tax, Traditional is pre-tax
-  c) Both are pre-tax but differ in withdrawal rules
-  d) They are the same with different contribution limits
-```
+The tutor starts where the evidence says you are, gives the first levels briefly, and stops to ask one question. It remembers which level worked for each topic and starts there next time.
 
-| Feature | How it works |
-|---------|-------------|
-| **Misconception-first** | Reads your unresolved misconceptions, crafts questions to test them |
-| **Spaced repetition** | Picks topics due for review based on scheduling algorithm |
-| **Adaptive difficulty** | Increases after 2+ correct, decreases after 2+ wrong |
-| **"Explain your thinking"** | ~30% of correct answers get a "Why?" follow-up |
-| **Full recording** | Every question, answer, and score saved to the grade book |
-| **Auto-promotion** | Score ≥80% → promotes toward Solid. <50% → demotes to Weak |
+## What you can say
 
-### `/claude-teacher:research <task>` — Study Plan Generator
+You never need a command. These are examples; the tutor also offers them when they would help.
 
-```
-> /claude-teacher:research build an FTP server in C
+**Learn**
 
-Saved: docs/study-plan-ftp-server.md
-```
+| Say something like | What happens |
+| --- | --- |
+| *“Explain recursion”* · *“Simpler, please”* · *“Go deeper”* | An explanation in levels, with one question to check it landed |
+| *“What's the difference between REST and GraphQL?”* | A side-by-side comparison with when to use which |
 
-Decomposes any task or project into a structured study plan with phases (prerequisites → core skills → nice-to-have). For each topic: explains why it's needed, links to real resources (official docs, tutorials, articles, videos), includes self-check questions, and estimates study time. Cross-references your existing knowledge — skips what you already know. Saves as a markdown checklist you can follow at your own pace.
+**Practise**
 
-### `/claude-teacher:compare <A> vs <B>` — Side-by-Side Comparisons
+| Say something like | What happens |
+| --- | --- |
+| *“Quiz me on loops”* | Five questions, one at a time, starting with what you got wrong before |
+| *“Give me something to practise”* | One short hands-on challenge; hints only when you ask |
+| *“Let me explain it back to you”* | You teach it; the tutor plays the beginner and finds the gaps |
+| *“Let's review”* | A five-minute recall session with your cards |
+| *“Make flashcards for TCP”* | Cards for review sessions, plus Markdown and an Anki file |
 
-```
-> /claude-teacher:compare REST vs GraphQL
+**See it**
 
-── Compare: REST vs GraphQL ──────────────────
+| Say something like | What happens |
+| --- | --- |
+| *“Can you draw that?”* | A quick diagram right in the conversation |
+| *“Draw the whole architecture”* | An editable `.excalidraw` diagram file |
+| *“Show me how the handshake works, step by step”* | An animated lesson in one HTML file that works offline |
 
-## What they are
-**REST:** An architectural style using standard HTTP methods on resource URLs.
-**GraphQL:** A query language that lets clients request exactly the data they need.
+**Plan**
 
-## Side-by-side comparison
-| Feature        | REST               | GraphQL             |
-|----------------|--------------------|---------------------|
-| Data fetching  | Fixed endpoints    | Flexible queries    |
-| Over-fetching  | Common             | Avoided by design   |
-| Caching        | HTTP caching       | Needs custom layer  |
-| Learning curve | Lower              | Higher              |
-| ...            | ...                | ...                 |
+| Say something like | What happens |
+| --- | --- |
+| *“I want to build an FTP server. What should I learn?”* | A study plan with checked links, saved as a checklist |
+| *“Show me the roadmap”* | The whole path as a diagram, coloured by how well you know each topic |
 
-## When to use which
-Choose REST when: simple CRUD, public APIs, caching matters
-Choose GraphQL when: complex nested data, mobile clients, multiple consumers
-```
+**Keep track**
 
-Researches both concepts via WebSearch before comparing. Includes a comparison table, concrete "when to use which" scenarios, common misconceptions about the differences, and a key takeaway. Adapts to student level. Saves to docs.
+| Say something like | What happens |
+| --- | --- |
+| *“How am I doing?”* | What is solid, what is weak, what is due for review |
+| *“Save this”* | A checkpoint |
+| *“I'm done for today”* | A short recap and what comes next time |
+| *“Reset my progress”* | Your progress is archived, not deleted, after you type YES |
 
-### `/claude-teacher:demo [concept]` — Animated Interactive Visualizations
+## How it remembers
 
-```
-> /claude-teacher:demo TCP 3-way handshake
+<p align="center">
+  <img src="assets/spacing.svg" alt="Spaced repetition: after each passed review the gap doubles, from 1 day to 2, 4, 8 and 16 days" width="100%"/>
+</p>
 
-Saved: docs/tcp-3-way-handshake.html
-Open in any browser.
-```
+- **Reviews come back on their own.** A topic is first reviewed the day after you learn it. Pass, and the gap doubles; struggle, and it returns tomorrow.
+- **Only real evidence counts.** A finished quiz, challenge or teach-back moves the schedule. Reading, diagrams and saving never do, and each result counts exactly once.
+- **Misunderstandings are kept in your own words.** Later quizzes aim at them first, and a topic cannot become *solid* while one is open.
+- **Each folder is a course.** Reviews and progress are scoped to the folder you are in, and the tutor mentions when another course has reviews waiting.
 
-Generates a single `.html` file with step-by-step animated diagrams. Play/pause, prev/next controls, keyboard shortcuts (arrows + space), speed control, and an explanation panel that updates with each step. Dark theme, responsive. Styling and the UI layer load from a CDN, so first open needs a network connection. 6 styles: protocol flows, algorithm traces, state machines, data flow pipelines, memory/stack visualizations, network topology.
+<details>
+<summary>What is stored, and where</summary>
 
-### `/claude-teacher:excalidraw [concept]` — Interactive Excalidraw Diagrams
-
-```
-> /claude-teacher:excalidraw TCP 3-way handshake
-
-Saved: docs/tcp-3-way-handshake.excalidraw
-
-Open in VS Code (Excalidraw extension) or at excalidraw.com
-```
-
-Generates editable `.excalidraw` JSON diagrams with color-coded elements, proper arrow bindings, and semantic layout. 5 styles: sequence diagrams, flowcharts, architecture layers, data structures, side-by-side comparisons. Researches sources before drawing. Diagrams are fully interactive — move, edit, annotate, export.
-
-### `/claude-teacher:ascii [concept]` — ASCII Diagrams
-
-```
-> /claude-teacher:ascii compound interest over time
-
-  $1000 @ 10%/year
-
-  Year 0  ████  $1,000
-  Year 5  ████████  $1,611
-  Year 10 ████████████  $2,594
-  Year 20 ████████████████████  $6,727
-               └── interest on interest, not just principal
-```
-
-6 styles: sequence diagrams, flowcharts, comparisons, architecture layers, charts, tree hierarchies. Researches official sources before drawing. Auto-saves to your reference library.
-
-### `/claude-teacher:progress` — Knowledge Dashboard
-
-```
-══════════════════════════════════════════════════
-  KNOWLEDGE DASHBOARD
-══════════════════════════════════════════════════
-
-  Overall: 10 topics · 5 quizzes · avg 74%
-
-  Solid (3)     ██████░░░░░░░░░░░░░░  30%
-  Learned (5)   ██████████░░░░░░░░░░  50%
-  Weak (2)      ████░░░░░░░░░░░░░░░░  20%
-
-  OVERDUE FOR REVIEW
-  · compound-interest — 3d overdue (working)
-  · tcp-basics — due today (surface)
-
-  UNRESOLVED MISCONCEPTIONS
-  · tcp-congestion: "confused slow start with congestion avoidance"
-
-  GOALS
-  · Pass OS exam — 88 days away — 3/10 topics solid
-══════════════════════════════════════════════════
-```
-
-Shows overdue topics with exact days, depth per topic, misconceptions, goal progress with deadline countdowns.
-
-### `/claude-teacher:challenge` — Mini-Tasks
-
-Hands-on exercises designed around your weak spots and learning type:
-
-| Learning type | Example |
-|--------------|---------|
-| **Project** | *"Write a function that creates a TCP socket, binds to port 0, and prints the assigned port"* |
-| **Subject / field** | *"You have $500/month to invest. Allocate it between index funds, bonds, and cash. Justify your split."* |
-| **Exam prep** | *"Trace quicksort on [3, 6, 1, 8, 2]. Show each partition step."* |
-
-Targets `surface` → `working` depth promotion. Designs challenges around unresolved misconceptions.
-
-### `/claude-teacher:motivate` — Motivation Boost
-
-```
-╔══════════════════════════════════════════════════╗
-║                                                  ║
-║  "If you can't solve a problem, then there is    ║
-║   an easier problem you can solve: find it."     ║
-║                                                  ║
-║                          — George Polya           ║
-║                                                  ║
-╚══════════════════════════════════════════════════╝
-
-You've conquered 3 topics this week. This one's no different
-— just needs a different angle.
-```
-
-Brief encouragement based on your actual progress. May include a sourced quote from ZenQuotes; uses original encouragement when a quote cannot be verified or the network is unavailable. **Auto-triggers** when the tutor detects frustration or repeated failures.
-
-### `/claude-teacher:summary` — Session Recap
-
-Full DB flush at session end. Shows what was learned, quiz results, depth changes, resolved misconceptions, spaced repetition schedule, and a prioritized plan for next time.
-
-### `/claude-teacher:save-progress` — Mid-Session Checkpoint
-
-Saves new learning evidence without ending the session, preserving existing history and skipping duplicate events. Use anytime you want a checkpoint, including when automatic hooks are unavailable.
-
-### `/claude-teacher:flashcards [topic]` — Anki-Style Flashcard Generation
-
-```
-> /claude-teacher:flashcards tcp-basics
-
-── Flashcards Generated ──────────────────
-  Topic: TCP Basics
-  Cards: 8 (3 easy / 3 medium / 2 hard)
-  Misconception cards: 1
-  Card types: definition, what-happens-if, compare/contrast, fill-in-the-blank
-
-  Saved to:
-    docs/flashcards-tcp-basics.md
-    docs/flashcards-tcp-basics.csv
-──────────────────────────────────────────
-```
-
-Generates flashcards from your studied topics in two formats: Markdown (for reading) and Anki-compatible CSV (semicolon-separated, importable directly). Card types: definitions, concept application, "what happens if...", compare/contrast, fill-in-the-blank. Prioritizes weak topics, unresolved misconceptions, and topics due for review. Run `/claude-teacher:flashcards` without a topic to generate cards for all studied topics.
-
-### `/claude-teacher:roadmap <goal>` — Visual Learning Path
-
-```
-> /claude-teacher:roadmap backend development
-
-── Roadmap Generated ────────────────────
-  Goal: Backend Development
-  Topics: 14 (3 solid / 2 learned / 1 weak / 8 new)
-  Milestones: 3
-  Current position: HTTP fundamentals
-
-  Saved to:
-    docs/roadmap-backend-development.excalidraw
-    docs/roadmap-backend-development.md
-──────────────────────────────────────────
-```
-
-Generates an interactive `.excalidraw` diagram showing your full learning path — topic nodes color-coded by status (green=solid, blue=learned, red=weak, gray=new), prerequisite arrows, milestone markers, and a "YOU ARE HERE" indicator. Also saves a markdown companion with the same info as a text checklist. Visual companion to `/claude-teacher:research`. Re-run after learning new topics to see your progress visually.
-
-### `/claude-teacher:reset-edu` — Delete All Data
-
-Deletes the resolved global education DB (including global saved explanations) after showing its path and asking for `YES`. This affects every project using that DB. Project files, local docs, and teaching settings remain. Run `/claude-teacher:init-edu` afterward to start fresh.
-
----
-
-## Hooks
-
-5 hooks provide extra reminders and a prepared review summary alongside the project teaching instructions. The plugin registers them itself, so they survive plugin updates — no per-project wiring. The lesson instructions and skills remain usable when these reminders are unavailable.
-
-Each hook explicitly checks runtime availability, then validates the event and checks `.claude/claude-teacher.json`; legacy projects with `memory/knowledge_gaps.md` also activate. Set `enabled: false` in the marker to pause hook reminders. Invalid markers, malformed hook payloads, and subagent activity are ignored.
-
-Hooks require Bash and use **jq 1.6+**, falling back to installed **Python 3.8+** with its standard library when jq is missing or unusable. Both paths apply the same project and loop guards. If neither JSON tool works, the scripts exit quietly without touching student data; Claude is still instructed to handle the lesson and checkpoint new evidence through the skills.
-
-The hook scripts target macOS, Linux, and WSL. Native Windows without Bash has not been validated; the registered shell hooks cannot run there. The teaching instructions themselves do not require jq or Python. Setup does not ask learners to install tools to enable extra reminders.
-
-For requested troubleshooting, [check-runtime.sh](hooks/check-runtime.sh) reports whether the hook helpers are usable. A successful check confirms tool availability; it does not prove hooks loaded or progress was saved. It is not part of normal onboarding.
-
-| Hook | Trigger | What it does |
-|------|---------|-------------|
-| **session-start-load-db** | Session start/resume | Loads profile and up to five topics per review category, using calendar dates; excludes untaught topics |
-| **inject-teach-context** | Every message | Reminds Claude to tutor at the student's pace, verify uncertain claims, and save new learning evidence |
-| **stop-save-progress** | End of each response | Requests one checkpoint of unsaved learning evidence; checks the loop guard before continuing |
-| **post-code-review** | After Claude uses Edit/Write on source | Suggests a relevant reasoning question for exercises; does not observe edits in your editor |
-| **post-quiz-motivate** | After Bash tool failure | Suggests guidance for exercise failures, excluding cancellations and simple housekeeping |
-
-### Readable code and data access
-
-The hooks are plain Bash, jq, and Python source with descriptive names, small functions, and readable teaching instructions. Loading a helper only defines functions; runtime checks and exit decisions are explicit in the event scripts. JSON input is parsed as data, never evaluated as code. Expected input failures are handled quietly; Python programming errors remain visible for diagnosis.
-
-The hook code reads the project marker and relevant education records, then returns context to Claude. It makes no network requests, installs no software, and does not write student files itself. The session summary includes student and topic labels. The Stop hook asks Claude to save through the save-progress skill; the save still depends on Claude completing that action and having permission.
-
-For a manual review, start with the [hook code guide](hooks/README.md) and [event registrations](hooks/hooks.json). The guide maps every event to its script and documents file access, outputs, runtime selection, and failure handling.
-
----
-
-## Learning Types
-
-`/claude-teacher:init-edu` adapts to what you're studying:
-
-| Type | Example | Claude focuses on |
-|------|---------|-------------------|
-| **Project** | FTP server, budget tracker, game | Incremental building, hands-on review — you write every line |
-| **Subject / field** | Finance, psychology, math, CS | Concepts, real-world scenarios, comparisons, "why it matters" |
-| **Exam prep** | OS exam, job interview, certification | Key concepts, practice questions, weak spots, timed drills |
-
----
-
-## How It Tracks Your Knowledge
-
-### Global Education DB
-
-Your progress persists across learning projects in `~/.local/share/claude-education/`. Set `CLAUDE_TEACHER_DB` to an absolute path before launching Claude Code to use a different database; hooks and skills use the same location:
+<br/>
 
 ```
 ~/.local/share/claude-education/
-├── student.json       Profile — name, age, persona, interests, goals, learning style
-├── dashboard.json     All topic statuses and stats at a glance
-├── topics/            One file per topic — status, depth, misconceptions, review schedule
-├── quizzes/           Every quiz ever taken — the grade book
-├── sessions/          Session logs — what happened each day
-└── docs/              Saved explanations — reusable across projects
+├── student.json     Preferences you shared: name, interests, goals, courses
+├── dashboard.json   An overview rebuilt from the records below
+├── topics/          One file per topic: status, depth, review date, misunderstandings
+├── quizzes/         Every quiz, challenge and teach-back
+├── cards/           Review cards per topic
+├── sessions/        A log of each day's lessons
+└── backups/         The day's earlier version of any file that changed
 ```
 
-Quiz records use a unique ID per attempt, so repeated quizzes on the same topic/day remain separate. Saves merge existing history and skip duplicate events. Writes are designed for one active writer per DB; concurrent sessions require care when merging. A checkpoint can request saving, but cannot guarantee it after a permission denial, crash, forced exit, or API failure.
+Set `CLAUDE_TEACHER_DB` to an absolute path before starting Claude Code to keep it somewhere else. Two Claude Code sessions never save at the same moment: the helper holds a lock file while it writes, and the second one waits and tries again.
 
-### Spaced Repetition
+</details>
 
-When automatic hooks are available, the session-start hook scans topic records, skips untaught or invalid records, and shows up to five topics per review category. It orders overdue topics by days overdue and uses calendar dates to avoid daylight-saving errors. An example summary:
+<details>
+<summary>The exact rules for status, depth and scheduling</summary>
 
+<br/>
+
+After each finished quiz, challenge or teach-back:
+
+| Result | Next review |
+| --- | --- |
+| 80% or more | The interval doubles: 1, 2, 4, 8, 16 days |
+| 50–79% | The interval stays the same |
+| Under 50% | Back to one day, and the topic is marked weak |
+
+A topic is **weak**, **learned** or **solid**, and separately **surface** (you have heard the explanation), **working** (you used it correctly) or **deep** (you explained why it works and handled an edge case). Both rise one step at a time, only from what you demonstrated.
+
+Review cards are spaced separately by your own grade: *again*, *hard*, *good* or *easy*.
+
+</details>
+
+## Is it safe?
+
+You should be able to check what you install. **Everything in this plugin is plain text you can read**, and a test fails the build if that ever stops being true.
+
+| | |
+| --- | --- |
+| ✅ **No binaries, no downloads** | No compiled files, no `bin/` folder, no minified code, nothing fetched at install or run time. The only non-text file is the icon. |
+| ✅ **Your data stays local** | One folder on your computer. The plugin sends nothing anywhere. |
+| ✅ **It cannot reach the network** | A test forbids networking and process-launching code in the two files that run. |
+| ✅ **Narrow permissions** | The tutor asks once per folder to use its save tool. That tool allows one command and nothing else. |
+| ✅ **Nothing is deleted** | Every change is backed up first. A reset moves your progress to an archive. |
+| ✅ **Only where you ask** | Teaching is on only in folders you set up by asking to learn there. |
+
+<details>
+<summary><b>The details: what runs, what it changes, what it asks</b></summary>
+
+<br/>
+
+| Question | Answer |
+| --- | --- |
+| What runs on my computer? | Two things. A **session-start hook** ([hooks/session-start.sh](hooks/session-start.sh)) that only reads your progress and summarizes it for Claude. And a **save helper** ([scripts/progress.py](scripts/progress.py)), one Python file that Claude calls, visibly, to save and load your progress. |
+| Are there binaries, downloads or bundled libraries? | No. No compiled files, no `bin/` folder, no minified code, nothing downloaded at install or at run time. The only non-text file is the icon. |
+| Does it use the network? | The hook and the helper cannot: a test forbids networking and process-launching modules in them. Claude itself may search the web to check facts and find resources, as it normally does, and you see those searches. |
+| Where is my data? | In one folder on your computer: `~/.local/share/claude-education/`. It holds what you studied, your quiz results and the preferences you chose to share. Nothing is sent anywhere by the plugin. |
+| What does it change in my folder? | Setup writes two small files: `.claude/claude-teacher.json` (marks the folder as a learning folder) and one line in `.claude/settings.local.json` (selects the tutor style). Notes and diagrams you ask for go in `docs/`. It does not edit your `CLAUDE.md`, add hooks, or add permissions. |
+| Will it ask for permissions? | Yes, a few times, and each request is narrow. In each learning folder Claude Code asks once whether the tutor may use its save tool (the skill `teacher:save-progress`); choose "don't ask again" and saving is quiet from then on. That skill allows exactly one command, the save helper with its request, and reading the plugin's own files. Setup also asks before writing its two small files. The plugin never approves anything on your behalf. |
+| What if I'm asked to allow `python3 *`? | Choose plain **Yes**, not "don't ask again". That option would let Claude run any Python command in the folder without asking. The tutor should never need it; seeing it means a save skipped its save tool. |
+| Can I lose my progress? | The helper copies a file to `backups/` before changing it, refuses to overwrite a file it cannot read, and never deletes records. "Reset my progress" moves the folder to a dated archive instead of deleting it. |
+| Does it affect my other projects? | No. Teaching is on only in folders you set up by asking to learn there. |
+
+</details>
+
+<details>
+<summary>How to pause it or remove everything</summary>
+
+<br/>
+
+**Pause in one folder:** set `"enabled": false` in that folder's `.claude/claude-teacher.json` to silence the session-start summary, and remove the `outputStyle` line from `.claude/settings.local.json` to return Claude to its usual behaviour there.
+
+**Remove everything:** uninstall the plugin (`/plugin uninstall teacher`), delete `.claude/claude-teacher.json` and the `outputStyle` line from `.claude/settings.local.json` in your learning folders, and delete `~/.local/share/claude-education/` if you no longer want your progress.
+
+</details>
+
+## Questions
+
+<details>
+<summary>Is it only for programming?</summary>
+
+<br/>
+
+No. The same levels, quizzes and reviews work for any subject. In a coding project the tutor also reads the files you changed before commenting on them, and guides you through writing the code yourself.
+
+</details>
+
+<details>
+<summary>Does it cost anything extra?</summary>
+
+<br/>
+
+No. It is free and MIT licensed, and it runs inside Claude Code on the plan you already have.
+
+</details>
+
+<details>
+<summary>Do I need to install anything else?</summary>
+
+<br/>
+
+No, and the tutor will never ask you to. Saving uses Python 3.8+ when it is already on your computer; without it, the tutor saves by hand following [references/manual-saving.md](references/manual-saving.md). The session-start summary uses Bash with jq or Python, and stays silent without them.
+
+</details>
+
+<details>
+<summary>Does it work on Windows?</summary>
+
+<br/>
+
+The lessons do. The session-start summary needs Git Bash or WSL. Windows has not been tested as thoroughly as macOS and Linux, so please open an issue if something misbehaves.
+
+</details>
+
+<details>
+<summary>Can I study several things at once?</summary>
+
+<br/>
+
+Yes. Use one folder per course and say what you want to learn in each. They share one profile and each keeps its own review list.
+
+</details>
+
+## The one hook
+
+[hooks/session-start.sh](hooks/session-start.sh) runs when a session starts in a learning folder. It reads your progress folder and gives Claude a short summary: what you are learning here, what is due for review, what is weak. It writes nothing and never runs in folders you did not set up.
+
+It needs Bash and either jq or Python 3.8+, whichever is already installed. Without them it stays silent and the tutor loads your progress itself. See [hooks/README.md](hooks/README.md) for a line-by-line guide.
+
+## Updating from 1.x
+
+Version 2 renames the plugin from `claude-teacher` to `teacher`. Claude Code reserves names beginning with `claude-` for Anthropic's own plugins, and the old name no longer passes its validator.
+
+```text
+/plugin marketplace update claude-teacher-marketplace
+/plugin install teacher@claude-teacher-marketplace
 ```
-OVERDUE FOR REVIEW (1 total; showing up to 5):
-- Compound interest [learned] — 3d overdue
 
-DUE FOR REVIEW TODAY (1 total; showing up to 5):
-- TCP basics [solid]
+The first command carries your existing install over to the new name; the second fetches the new files. Updating under the old name (`claude plugin update claude-teacher@…`) reports that the plugin is not found: use the two commands above instead.
 
-WEAK TOPICS (1 total; showing up to 5):
-- OSI model [weak]
-```
+| What carries over | How |
+| --- | --- |
+| **Your progress** | The same folder is used. Before version 2 writes anything, it copies the whole folder to `backups/before-2.0`. Every record and every field written by 1.x is kept. |
+| **Your learning folders** | They keep working as they are. The first time you open one, the tutor offers to refresh it; say no and nothing changes. |
+| **Your habits** | The `/claude-teacher:…` commands are gone, but everything they did is still there. Ask in plain words: "quiz me on recursion". |
 
-Reviews are suggestions that respect the student's current request and pace. Without the prepared hook summary, the lesson instructions ask Claude to read the relevant records itself. Ask “show my progress” or use `/claude-teacher:progress` for the full queue.
+<details>
+<summary>What changed in version 2</summary>
 
-Completed assessments update intervals once: ≥80% doubles the interval, <50% resets it to one day, and intermediate scores retain it. Diagrams, reading, repeated saves, and unfinished quizzes do not advance review dates:
+<br/>
 
-```
-Day 1 ──► Day 2 ──► Day 4 ──► Day 8 ──► Day 16 ──► ...
-         (pass)    (pass)    (pass)    (pass)
+- Commands became conversation: every skill is picked by the tutor from what you say.
+- Five hooks became one, and the tutor no longer adds a line about saving after its replies.
+- Explanations come in levels; age is no longer asked or used.
+- Saving is done by one readable Python file with backups, instead of by instruction.
+- The refresh removes the old instruction block from `CLAUDE.md` (only the part between the `claude-teacher` markers) and selects the tutor style.
+- Values saved by 1.x in a shape version 2 does not use are kept beside the new ones under a name ending in `_before_2_0`.
+- The encouragement quotes from an online API were removed, and animated demos no longer load anything from the internet.
 
-Day 1 ──► Day 2 ──► FAIL ──► Day 1 (reset, demoted to Weak)
-```
+See [CHANGELOG.md](CHANGELOG.md) for the full list.
 
-### Topic Depth
+</details>
 
-| Depth | Meaning | How to advance |
-|-------|---------|----------------|
-| `surface` | Heard the explanation | Use it correctly in a quiz or challenge |
-| `working` | Used it correctly | Explain your reasoning, handle edge cases |
-| `deep` | Can teach it to others | Connect to other topics, no misconceptions |
+## Development
 
-### Misconception Tracking
+<details>
+<summary>Running the tests and behaviour checks</summary>
 
-When you get something wrong, the tutor records **what you said** and **why it's wrong** — not just "incorrect." Future quizzes and challenges specifically target your unresolved misconceptions.
-
-### Age-Based Tone
-
-The tutor calibrates vocabulary and examples automatically:
-
-| Age | Style |
-|-----|-------|
-| ≤12 | Simple words, playful analogies, no jargon |
-| 13–17 | Casual and clear, school/hobby examples |
-| 18–25 | Adult tone, university/career examples |
-| 26+ | Peer tone, real-world professional examples |
-
----
-
-## Example Workflow
-
-The commands below are optional shortcuts. You can also ask for a quiz, request your progress, or say you are finished in ordinary conversation. Where available, hooks supply extra reminders; the project instructions cover the same lesson routine without them.
-
-```
-Day 1:
-  /claude-teacher:init-edu                      Pick a topic and starting level; personalize later
-  "explain compound interest"    Researches, explains with your analogies, saves to docs/
-  /claude-teacher:ascii growth over time         ASCII chart + sources
-  /claude-teacher:demo TCP handshake               Animated step-by-step in browser
-  /claude-teacher:challenge                     "Allocate $500/month. Justify your split."
-  /claude-teacher:summary                       Recap + spaced repetition schedule
-
-Day 2:
-  (hook at session start)        Suggests reviewing compound interest, 1d overdue
-  /claude-teacher:quiz-me compound interest     Targets your misconceptions first
-  /claude-teacher:compare REST vs GraphQL       Side-by-side comparison with scenarios
-  (continue learning)            New concepts with periodic quizzes
-  /claude-teacher:save-progress                 Mid-session checkpoint
-  /claude-teacher:progress                      Dashboard: overdue topics, depth levels, goals
-
-Day 3:
-  (hook: 2 topics overdue)       Quick review before new material
-  /claude-teacher:quiz-me finance basics        9/10! Promoted to Solid
-  (stuck on something)           Auto-triggers /claude-teacher:motivate
-  /claude-teacher:summary                       Schedule set, next session plan ready
-```
-
----
-
-## Re-initialization
-
-Run `/claude-teacher:init-edu` again to update preferences or set up another learning folder. It preserves your learning history and refreshes the managed teaching instructions. Earlier plugin-owned “manual mode” notes are replaced with the lesson routine; real unresolved file-access problems are still reported.
-
-For an existing profile, it offers:
-
-```
-Welcome back! What would you like to do?
-
-  a) Set up this project for learning (keep my profile)
-  b) Update my profile (change name, interests, goals, persona, etc.)
-  For a full reset, run /claude-teacher:reset-edu separately.
-```
-
----
-
-## Updating
-
-```bash
-claude plugin update claude-teacher@claude-teacher-marketplace --scope project
-```
-
-Use the same `--scope` you used during install. Run `/reload-plugins` to load updated components, or restart the session.
-
-**Upgrading from 1.8.0 or earlier:** those versions wrote a `hooks` block into each project's
-`.claude/settings.json` containing absolute paths into the plugin cache. Those paths point at
-the previous version's directory and no longer resolve. Run `/claude-teacher:init-edu` in each learning project. It removes only handlers clearly owned by this plugin, preserves unrelated hooks/settings, and adds the project marker. Do not delete the whole `hooks` block.
-
-## Development and validation
+<br/>
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -495,21 +352,20 @@ claude plugin validate .claude-plugin/plugin.json --strict
 claude plugin validate . --strict
 ```
 
-Validate both manifests: `.` selects the marketplace. See [.claude/CLAUDE.md](.claude/CLAUDE.md) for development rules and [CHANGELOG.md](CHANGELOG.md) for changes.
+The Python suite covers the hook with each JSON backend in isolation, the save helper (including upgrades from 1.x progress folders), and the repository rules: plain text only, no `bin/`, no minified code, no networking in shipped code, no slash commands in instructions. The Node suite runs the demo template's real script against a stand-in browser.
 
-The hook suite tests jq and Python separately, including missing or broken tools, project opt-out, malformed data, checkpoint loop protection, import isolation, and a 500-topic review queue. To exercise both backends, install jq and Python in the development environment; jq-specific tests are skipped if jq is absent. Node.js is used for the demo tests, not by the hooks.
+`evals/` holds behaviour checks for the tutoring itself, run with `claude plugin eval . --trust-plugin`. They use your Claude account and cost tokens.
 
-The integration follows the official [plugin reference](https://code.claude.com/docs/en/plugins-reference), [hook reference](https://code.claude.com/docs/en/hooks), and [skill authoring docs](https://code.claude.com/docs/en/skills). The flashcard format follows [Anki's text-import headers](https://docs.ankiweb.net/importing/text-files.html#file-headers).
+See [.claude/CLAUDE.md](.claude/CLAUDE.md) for the development rules and [CHANGELOG.md](CHANGELOG.md) for changes.
 
-## Uninstall
+</details>
 
-```bash
-claude plugin uninstall claude-teacher
-```
+Issues and ideas are welcome: [open one here](https://github.com/yarikleto/claude-teacher-plugin/issues).
 
 ---
 
 <p align="center">
+  <img src="assets/icon.svg" alt="" width="56"/><br/>
   <strong>Stop copying answers. Start actually learning.</strong><br/>
-  <sub>MIT License</sub>
+  <sub>MIT License · made for <a href="https://claude.com/claude-code">Claude Code</a></sub>
 </p>

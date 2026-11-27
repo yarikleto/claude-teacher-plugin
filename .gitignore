@@ -7,3 +7,6 @@
 # Python test artifacts
 __pycache__/
 *.pyc
+
+# Results of behaviour evals
+evals/results/

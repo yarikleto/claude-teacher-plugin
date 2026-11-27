@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" aria-labelledby="title desc">
+  <title id="title">The explanation ladder</title>
+  <desc id="desc">Five levels of explaining recursion, from a one-sentence version a five-year-old could follow up to the precise technical one. Saying "simpler" moves down a level and "deeper" moves up.</desc>
+  <defs>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .number { font-size: 26px; font-weight: 800; }
+      .name { font-size: 15px; font-weight: 700; fill: #ffffff; }
+      .body { font-size: 12.5px; fill: #c7d0e0; }
+      .hint { font-size: 14px; font-weight: 600; }
+    </style>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1f36"/>
+      <stop offset="1" stop-color="#0f3460"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="380" rx="14" fill="url(#panel)"/>
+  <text x="28" y="40" style="font-size:15px" fill="#8b93ad">One idea, five levels. Example: <tspan fill="#ffffff" font-weight="700">“What is recursion?”</tspan></text>
+
+  <!-- Each card sits higher than the one before it -->
+  <g>
+    <rect x="20" y="212" width="164" height="150" rx="12" fill="#ffffff" fill-opacity="0.07"/>
+    <text x="36" y="246" class="number" fill="#4ecca3">1</text>
+    <text x="36" y="272" class="name">In one breath</text>
+    <text class="body"><tspan x="36" y="296">A big job done by</tspan><tspan x="36" y="314">doing a smaller copy</tspan><tspan x="36" y="332">of the same job.</tspan></text>
+  </g>
+  <g>
+    <rect x="194" y="176" width="164" height="186" rx="12" fill="#ffffff" fill-opacity="0.09"/>
+    <text x="210" y="210" class="number" fill="#7fd1ff">2</text>
+    <text x="210" y="236" class="name">Everyday picture</text>
+    <text class="body"><tspan x="210" y="260">Nesting dolls: open</tspan><tspan x="210" y="278">one, find a smaller</tspan><tspan x="210" y="296">one, repeat.</tspan></text>
+  </g>
+  <g>
+    <rect x="368" y="140" width="164" height="222" rx="12" fill="#ffffff" fill-opacity="0.11"/>
+    <text x="384" y="174" class="number" fill="#f0c040">3</text>
+    <text x="384" y="200" class="name">Real example</text>
+    <text class="body"><tspan x="384" y="224">Count the files in a</tspan><tspan x="384" y="242">folder, and in every</tspan><tspan x="384" y="260">folder inside it.</tspan></text>
+  </g>
+  <g>
+    <rect x="542" y="104" width="164" height="258" rx="12" fill="#ffffff" fill-opacity="0.13"/>
+    <text x="558" y="138" class="number" fill="#f59e6c">4</text>
+    <text x="558" y="164" class="name">How it works</text>
+    <text class="body"><tspan x="558" y="188">A function calls</tspan><tspan x="558" y="206">itself; each call</tspan><tspan x="558" y="224">waits on a stack.</tspan></text>
+  </g>
+  <g>
+    <rect x="716" y="68" width="164" height="294" rx="12" fill="#ffffff" fill-opacity="0.15"/>
+    <text x="732" y="102" class="number" fill="#e94560">5</text>
+    <text x="732" y="128" class="name">Precise version</text>
+    <text class="body"><tspan x="732" y="152">Base case, recursive</tspan><tspan x="732" y="170">case, and the limits</tspan><tspan x="732" y="188">of stack depth.</tspan></text>
+  </g>
+
+  <!-- Moving along the ladder -->
+  <g class="hint">
+    <text x="28" y="88" fill="#f0c040">Say “deeper” to climb a step  ↗</text>
+    <text x="28" y="114" fill="#4ecca3">Say “simpler” to come back down  ↙</text>
+    <text x="28" y="140" style="font-size:12.5px;font-weight:400" fill="#8b93ad">The tutor remembers which level worked for you.</text>
+  </g>
+</svg>

@@ -1,20 +1,16 @@
 ---
 name: excalidraw
-description: "Middle tier — complex STATIC diagrams. Use when user invokes /claude-teacher:excalidraw, OR when concept has 5+ components, multi-layer architecture, or detailed data structures that benefit from editable layout. Generates .excalidraw JSON files opened in excalidraw.com or VS Code. For simple visuals use /claude-teacher:ascii. For animated/dynamic concepts (protocol handshakes, algorithm traces) use /claude-teacher:demo instead."
-argument-hint: "[concept]"
+description: Build an editable diagram file for a structure with many parts, such as a system architecture, a layered design, a data structure or a detailed flow. Use when a picture needs five or more connected parts or the student wants to rearrange and annotate it. For a quick sketch in the conversation use ascii; for anything that moves use demo.
+user-invocable: false
 ---
 
-Requested topic/task: $ARGUMENTS
+# Editable diagram
 
-Before accessing education data, read `${CLAUDE_PLUGIN_ROOT}/references/education-data.md`. Resolve every `<education-db>` below using that contract. Current session ID: `${CLAUDE_SESSION_ID}`.
+What to draw: $ARGUMENTS
 
-# Excalidraw Diagram
+Saving and loading progress: in this turn, before you run the save helper or read any of this plugin's files, load the save-progress skill; it is what allows both. Follow `${CLAUDE_PLUGIN_ROOT}/references/saving-progress.md` (read it once per session). Session id: `${CLAUDE_SESSION_ID}`.
 
-Generate `.excalidraw` JSON files with detailed educational explanations. Produces interactive, editable diagrams the student can open in [excalidraw.com](https://excalidraw.com) or the VS Code Excalidraw extension.
-
-## Invocation
-
-`/claude-teacher:excalidraw <concept description>`
+Generate an `.excalidraw` file with an explanation. The student can open it at [excalidraw.com](https://excalidraw.com) or with the Excalidraw extension for VS Code, then move, edit and annotate it.
 
 ---
 
@@ -34,15 +30,13 @@ Could someone who knows nothing about this topic learn something concrete from t
 
 ---
 
-## Reference Files (Read Before Generating)
+## Reference files
 
-Before generating any diagram, read these reference files:
+Read these three files before writing any diagram; they hold the exact colours, element templates and binding rules, and memory is not a substitute:
 
-1. **`${CLAUDE_SKILL_DIR}/references/color-palette.md`** — semantic color system, text colors, sizing
-2. **`${CLAUDE_SKILL_DIR}/references/element-templates.md`** — copy-paste JSON for every element type
-3. **`${CLAUDE_SKILL_DIR}/references/json-schema.md`** — property tables, binding rules, options
-
-These files contain the exact hex codes, JSON templates, and schema details needed to produce valid diagrams. Do not rely on memory — read them.
+1. `${CLAUDE_SKILL_DIR}/references/color-palette.md`
+2. `${CLAUDE_SKILL_DIR}/references/element-templates.md`
+3. `${CLAUDE_SKILL_DIR}/references/json-schema.md`
 
 ---
 
@@ -220,7 +214,7 @@ Combine all sections into a single `elements` array. Verify all cross-references
 
 ## Process
 
-1. **Research the concept** using WebSearch — verify accuracy against official docs, RFCs, or standards. Never diagram something you have not verified.
+1. **Check the facts** against official documentation or standards, and keep the source link. Do not draw something you have not checked.
 
 2. **Assess depth** — simple/conceptual or comprehensive/technical? Based on student level and concept complexity.
 
@@ -228,10 +222,7 @@ Combine all sections into a single `elements` array. Verify all cross-references
 
 4. **Plan layout with multi-zoom levels** — where does the Level 1 summary flow go? Where do Level 3 evidence artifacts attach? Plan spatial regions.
 
-5. **Read reference files:**
-   - `${CLAUDE_SKILL_DIR}/references/color-palette.md` for colors
-   - `${CLAUDE_SKILL_DIR}/references/element-templates.md` for JSON templates
-   - `${CLAUDE_SKILL_DIR}/references/json-schema.md` for property reference
+5. **Read the three reference files** listed above.
 
 6. **Build JSON section-by-section** — follow the section-by-section strategy above. Use templates from element-templates.md as starting points.
 
@@ -280,36 +271,8 @@ Before saving any diagram, verify:
 
 ---
 
-## DB Integration
+## After saving
 
-After creating the diagram and explanation:
-
-1. **Save `.excalidraw` file** to `docs/<concept-name>.excalidraw`
-2. **Save/update explanation** in `docs/<concept-name>.md` — mention the diagram file
-3. **Save to global docs** at `<education-db>/docs/<concept-name>.excalidraw` (for general concepts)
-4. **Append to session log** `<education-db>/sessions/[date].jsonl`:
-   ```jsonl
-   {"time": "[now]", "event": "excalidraw", "topic": "[concept-slug]", "file": "docs/[concept-name].excalidraw", "saved_to": "global|project|both"}
-   ```
-5. If the concept corresponds to a tracked topic, update only `last_seen`; preserve its assessment dates and review interval
-
----
-
-## How to Open the Diagram
-
-Tell the student:
-
-1. **VS Code:** Install the "Excalidraw" extension, then open the `.excalidraw` file directly
-2. **Browser:** Go to [excalidraw.com](https://excalidraw.com), click the menu (hamburger icon) -> "Open" -> select the file
-3. **Edit freely:** The diagram is fully editable — move elements, add notes, change colors
-
----
-
-## Integration with Other Skills
-
-- **`/claude-teacher:ascii`** — for quick ASCII terminal diagrams (simpler, inline). Use `/claude-teacher:excalidraw` when the concept needs more detail or editability
-- **`/claude-teacher:demo`** — for animated/dynamic concepts. Use `/claude-teacher:excalidraw` for static structure diagrams
-- **`/claude-teacher:quiz-me`** — if a visual concept is wrong, suggest `/claude-teacher:excalidraw` for interactive exploration
-- **`/claude-teacher:challenge`** — challenges may ask the student to modify or extend an Excalidraw diagram
-- **`/claude-teacher:progress`** — diagrams count toward topic engagement
-- Saved `.excalidraw` files become part of the student's visual reference library
+1. Save the diagram as `docs/<concept>.excalidraw` and the explanation as `docs/<concept>.md`. Read an existing file first and keep the student's edits.
+2. Record it with `seen` (`"activity": "diagram"`, the file, and the topic's slug if it is a saved one).
+3. Tell the student how to open it: at [excalidraw.com](https://excalidraw.com) choose the menu, then "Open", then the file; or install the Excalidraw extension in VS Code and open the file there. Everything in it can be moved and edited.

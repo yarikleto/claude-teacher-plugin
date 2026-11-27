@@ -1,89 +1,51 @@
 ---
 name: progress
-description: Use when the student wants to see their knowledge dashboard — shows what they know, what's weak, what's due for review, misconceptions, and overall stats across all projects
+description: Show the student what they know, what is weak, what is due for review, open misunderstandings and progress toward their goals. Use when they ask how they are doing, what they have learned, what to review, or what to do next.
+user-invocable: false
 ---
 
+# Progress
 
-Before accessing education data, read `${CLAUDE_PLUGIN_ROOT}/references/education-data.md`. Resolve every `<education-db>` below using that contract. Current session ID: `${CLAUDE_SESSION_ID}`.
+Saving and loading progress: in this turn, before you run the save helper or read any of this plugin's files, load the save-progress skill; it is what allows both. Follow `${CLAUDE_PLUGIN_ROOT}/references/saving-progress.md` (read it once per session). Session id: `${CLAUDE_SESSION_ID}`.
 
-# Progress Dashboard
+Call `dashboard` with this folder's course. Leave the course out when the student asks about everything they study.
 
-Shows a visual overview of the student's knowledge state from the global education DB.
+If nothing has been saved yet, say so in a sentence and offer to start a first lesson.
 
-## Process
+Otherwise show a compact overview in a `text` block. Include only the sections that have content, in this order:
 
-1. Read `<education-db>/dashboard.json`
-2. Read `<education-db>/student.json` for goals/deadlines
-3. If dashboard doesn't exist, say: "No progress tracked yet. Run `/claude-teacher:init-edu` first."
-4. For topics with unresolved misconceptions, read individual `topics/<slug>.json` files
-5. Render the dashboard
+```text
+YOUR PROGRESS — Python basics
 
-## Dashboard Format
+  12 topics · 5 quizzes · average 74%
 
-```
-══════════════════════════════════════════════════
-  KNOWLEDGE DASHBOARD
-══════════════════════════════════════════════════
+  Solid    ██████░░░░░░░░░░░░░░  3
+  Learned  ██████████████░░░░░░  7
+  Weak     ████░░░░░░░░░░░░░░░░  2
 
-  Overall: N topics tracked · M quizzes taken · avg score: X%
+DUE FOR REVIEW
+  · Recursion — 3 days overdue
+  · Loops — due today
+  · 4 review cards waiting
 
-  Solid (N)          ████████████░░░░░░░░  60%   depth: ██ working
-  Learned (N)        █████░░░░░░░░░░░░░░░  25%   depth: █░ surface
-  Weak (N)           ██░░░░░░░░░░░░░░░░░░  10%
+WEAK
+  · List slicing — last score 40%
 
-──────────────────────────────────────────────────
-  🔴 DUE FOR REVIEW (next_review <= today)
-──────────────────────────────────────────────────
-  · tcp-basics — was solid, due since 2026-03-18
-  · recursion — learned, due since 2026-03-17
+STILL UNCLEAR
+  · Recursion: "the base case runs first"
 
-──────────────────────────────────────────────────
-  WEAK — address these first
-──────────────────────────────────────────────────
-  ✗ tcp-congestion — last score: 40% (2026-03-15)
-    ⚠ Misconception: "confused slow start with congestion avoidance"
-  ✗ udp — never quizzed, marked weak in session
+GOALS
+  · Pass the interview on 15 June — 88 days away
 
-──────────────────────────────────────────────────
-  LEARNED — needs more practice
-──────────────────────────────────────────────────
-  ~ docker-networking (working) — next review: 2026-03-22
-  ~ osi-model (surface) — next review: 2026-03-20
-
-──────────────────────────────────────────────────
-  SOLID — proven understanding
-──────────────────────────────────────────────────
-  ✓ tcp-basics (deep) — last reviewed: 2026-03-16
-  ✓ socket-api (working) — last reviewed: 2026-03-14
-
-──────────────────────────────────────────────────
-  UNRESOLVED MISCONCEPTIONS (N total)
-──────────────────────────────────────────────────
-  · tcp-congestion: "confused slow start with congestion avoidance" (2026-03-15)
-  · udp: "thought UDP has flow control" (2026-03-14)
-
-──────────────────────────────────────────────────
-  GOALS
-──────────────────────────────────────────────────
-  · Pass OS exam — deadline: 2026-06-15 (88 days away)
-    Progress: 3/10 topics solid
-
-══════════════════════════════════════════════════
-  Suggestion: 2 topics are due for review. Start
-  with /claude-teacher:quiz-me tcp-basics, then address the
-  misconception in tcp-congestion.
-══════════════════════════════════════════════════
+NEXT STEP
+  Review recursion, then clear up the base-case idea.
 ```
 
-## Rules
+Rules:
 
-- Show planned `new` topics separately. Calculate mastery percentages over studied topics only; use 0% when none have been studied. Do not divide by zero for an empty DB
-- Progress bar: 20 characters wide, `█` for filled, `░` for empty
-- Show depth level next to status categories; treat `solid` as a status, never a depth
-- **Due for review section** appears at the TOP if studied topics have a valid, non-null `next_review <= today` — this is the most actionable info
-- **Misconceptions section** — show all unresolved misconceptions across all topics. Read individual topic files to get these.
-- **Goals section** — show goals from `student.json` with days remaining and estimated progress
-- Sort weak topics by last score (lowest first — most urgent)
-- Sort learned topics by next review date (soonest first)
-- End with a concrete, actionable suggestion
-- If all topics are Solid with no due reviews: congratulate and suggest exploring advanced subtopics or increasing depth
+- Bars are 20 characters wide and show each status as a share of studied topics. Planned topics that have not been taught are listed separately as "Planned", never counted as studied. With no studied topics, show no bars.
+- "Due" means `days_overdue` is zero or more. List the most overdue first.
+- Sort weak topics by their last score, lowest first.
+- "Still unclear" quotes the student's own words from each open misunderstanding.
+- For a goal with a date, give the days remaining.
+- End with one concrete next step, phrased as a suggestion. When everything is solid and nothing is due, congratulate them and suggest going deeper or starting something new.

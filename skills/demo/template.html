@@ -1,28 +1,22 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>__TITLE__ — Claude Teacher</title>
+  <title>Interactive lesson</title>
 
-  <!-- CDN: Bootstrap 5 (CSS + Icons) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
+  <!--
+    One self-contained file: no libraries, no downloads, works offline.
+    Everything it runs is the plain CSS and JavaScript you can read below.
+  -->
   <style>
-    /* ═══════════════════════════════════════════════
-       Theme: dark (default) + light mode.
-       Toggle via data-bs-theme on <html>.
-       ═══════════════════════════════════════════════ */
-
-    /* ── Dark theme (default) ──────────────────── */
-    [data-bs-theme="dark"] {
+    /* ── Colours: dark (default) and light ─────────────────────── */
+    [data-theme="dark"] {
       --node-a: #4ea8de;
       --node-b: #4ecca3;
       --node-c: #f0c040;
       --data: #c084fc;
       --accent: #e94560;
-      --accent-glow: rgba(233, 69, 96, 0.3);
       --success: #4ecca3;
       --warning: #f0c040;
       --error: #e94560;
@@ -33,20 +27,15 @@
       --text-muted: #8b8fa3;
       --text-dim: #5a5e73;
       --canvas-bg: #141722;
-      --panel-border: rgba(255, 255, 255, 0.06);
+      --page-bg: #111318;
+      --border: rgba(255, 255, 255, 0.1);
     }
-    [data-bs-theme="dark"] body {
-      background: #111318;
-    }
-
-    /* ── Light theme ───────────────────────────── */
-    [data-bs-theme="light"] {
+    [data-theme="light"] {
       --node-a: #2563eb;
       --node-b: #16a34a;
       --node-c: #d97706;
       --data: #9333ea;
       --accent: #dc2626;
-      --accent-glow: rgba(220, 38, 38, 0.2);
       --success: #16a34a;
       --warning: #d97706;
       --error: #dc2626;
@@ -57,129 +46,167 @@
       --text-muted: #64748b;
       --text-dim: #94a3b8;
       --canvas-bg: #f8fafc;
-      --panel-border: rgba(0, 0, 0, 0.1);
-    }
-    [data-bs-theme="light"] body {
-      background: #f1f5f9;
+      --page-bg: #f1f5f9;
+      --border: rgba(0, 0, 0, 0.12);
     }
 
-    /* ── Shared styles ─────────────────────────── */
-    body { min-height: 100vh; }
-
-    .gradient-title {
-      background: linear-gradient(135deg, var(--text) 0%, var(--info) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    /* ── Page ──────────────────────────────────────────────────── */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      background: var(--page-bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     }
+    .lesson {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    header { position: relative; text-align: center; padding: 4px 0; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    #lesson-subtitle { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
+    .header-actions { position: absolute; top: 0; right: 0; display: flex; gap: 6px; }
 
-    .canvas-wrap {
+    button {
+      font: inherit;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--text-muted); }
+    button:disabled { opacity: 0.4; cursor: default; }
+    button:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+    button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    #play-button.active { background: var(--accent); border-color: var(--accent); }
+
+    .canvas-frame {
       background: var(--canvas-bg);
-      border: 1px solid var(--panel-border);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
     }
     canvas { display: block; width: 100%; height: auto; }
 
-    .progress-accent .progress-bar {
-      background: linear-gradient(90deg, var(--accent), var(--data));
-    }
+    .progress-track { height: 3px; background: var(--border); border-radius: 2px; }
+    #progress-bar { height: 100%; width: 0; background: var(--accent); border-radius: 2px; }
 
-    .explanation-panel {
-      background: var(--surface);
-      border: 1px solid var(--panel-border);
-      border-left: 3px solid var(--accent);
-    }
-
-    .speed-group { background: rgba(128, 128, 128, 0.15); }
-    .speed-group .btn-speed.active {
-      background: var(--primary) !important;
-      color: #fff !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    }
-
-    .btn-glow.active {
-      background-color: var(--accent) !important;
-      border-color: var(--accent) !important;
-      box-shadow: 0 0 12px var(--accent-glow);
-    }
-
-    .controls-panel {
-      background: var(--surface);
-      border: 1px solid var(--panel-border);
-    }
-
-    .step-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      background: var(--text-dim);
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-    .step-dot:hover { transform: scale(1.3); }
+    .step-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 2px 0; }
+    .step-dot { width: 14px; height: 14px; padding: 0; border: none; border-radius: 50%; background: var(--text-dim); }
     .step-dot.completed { background: var(--success); }
-    .step-dot.active { background: var(--accent); transform: scale(1.3); }
+    .step-dot.current { background: var(--accent); transform: scale(1.3); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    #step-counter { color: var(--text-muted); font-size: 0.85rem; min-width: 96px; font-variant-numeric: tabular-nums; }
+    .speed { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+    .speed-label { color: var(--text-dim); font-size: 0.75rem; }
+
+    #step-title { margin: 0; min-height: 1.4em; text-align: center; font-size: 1rem; color: var(--accent); }
+    #step-explanation {
+      margin: 0;
+      min-height: 60px;
+      padding: 14px 16px;
+      line-height: 1.7;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 14px;
+    }
+    .keys, footer { margin: 0; text-align: center; font-size: 0.75rem; color: var(--text-dim); }
+    footer a { color: var(--info); }
 
     @media (max-width: 576px) {
-      .btn-label { display: none; }
-      .demo-header-actions { position: static !important; justify-content: center; margin: 0.5rem 0 0 !important; }
+      .header-actions { position: static; justify-content: center; margin-top: 8px; }
+      .speed { margin-left: 0; }
     }
-
-    /* __CUSTOM_CSS__ */
   </style>
 </head>
-<body class="d-flex justify-content-center p-3">
+<body>
 
-  <div id="app" class="d-flex flex-column gap-2 w-100" style="max-width: 960px;">
-    <p role="status">Loading the interactive demo…</p>
-  </div>
-  <noscript>This demo requires JavaScript. Read the companion Markdown explanation for the same concept.</noscript>
+  <main class="lesson">
+    <header>
+      <h1 id="lesson-title">Interactive lesson</h1>
+      <p id="lesson-subtitle"></p>
+      <div class="header-actions">
+        <button id="fullscreen-button" type="button">Fullscreen</button>
+        <button id="theme-button" type="button">Light mode</button>
+      </div>
+    </header>
 
-  <!-- CDN: Preact + HTM (UMD — works with file:// protocol) -->
-  <script src="https://cdn.jsdelivr.net/npm/preact@10.25.4/dist/preact.umd.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/preact@10.25.4/hooks/dist/hooks.umd.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+    <div class="canvas-frame" id="canvas-frame">
+      <canvas id="canvas" role="img"></canvas>
+    </div>
+
+    <div class="progress-track">
+      <div id="progress-bar" role="progressbar" aria-label="Lesson progress"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    </div>
+
+    <div class="step-dots" id="step-dots"></div>
+
+    <div class="controls">
+      <button id="previous-button" type="button" title="Previous (left arrow)">◀ Prev</button>
+      <button id="play-button" type="button" title="Play or pause (space)">▶ Play</button>
+      <button id="next-button" type="button" title="Next (right arrow)">Next ▶</button>
+      <button id="reset-button" type="button" title="Start over (R)">↺ Reset</button>
+      <span id="step-counter"></span>
+      <span class="speed" role="group" aria-label="Speed">
+        <span class="speed-label">Speed</span>
+        <button id="speed-slow" type="button">Slow</button>
+        <button id="speed-normal" type="button">Normal</button>
+        <button id="speed-fast" type="button">Fast</button>
+      </span>
+    </div>
+
+    <h2 id="step-title"></h2>
+    <p id="step-explanation" aria-live="polite">This lesson needs JavaScript to run.</p>
+
+    <p class="keys">← → step · Space play or pause · R start over · F fullscreen</p>
+    <footer><span id="sources"></span> Made with the teacher plugin for Claude Code</footer>
+  </main>
 
   <script>
     (() => {
-    if (!window.preact || !window.preactHooks || !window.htm) {
-      document.getElementById('app').textContent = 'The demo libraries could not load. Check your network connection and reload, or read the companion Markdown explanation.';
-      return;
-    }
-    const { h, render } = preact;
-    const { useState, useEffect, useRef, useCallback } = preactHooks;
-    const html = htm.bind(h);
-    const storageKey = 'claude-teacher:demo:' + window.location.pathname;
-    function readSavedStep() {
-      try {
-        const saved = Number(localStorage.getItem(storageKey));
-        return Number.isInteger(saved) && saved >= 0 && saved < STEPS.length ? saved : 0;
-      } catch { return 0; }
-    }
-    function saveStep(step) {
-      try { localStorage.setItem(storageKey, String(step)); } catch { /* Storage may be unavailable for local files. */ }
-    }
+    'use strict';
 
     /* ═══════════════════════════════════════════════
        DRAWING LIBRARY
-       Helpers for Canvas 2D drawing. All functions
-       operate on the passed `ctx` and use CSS vars
-       for theming. Dimensions W/H are set by the engine.
+       Helpers for Canvas 2D drawing. Every function
+       draws on the `ctx` it is given and takes its
+       colours from the CSS variables above.
        ═══════════════════════════════════════════════ */
 
-    const _colorCache = {};
-    function color(varName) {
-      if (_colorCache[varName]) return _colorCache[varName];
-      const v = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-      _colorCache[varName] = v;
-      return v;
+    const colorCache = {};
+    function color(variableName) {
+      if (!colorCache[variableName]) {
+        colorCache[variableName] =
+          getComputedStyle(document.documentElement).getPropertyValue(variableName).trim();
+      }
+      return colorCache[variableName];
     }
 
     // ── Shapes ────────────────────────────────────
 
-    /** Rounded rectangle (filled + optional stroke) */
+    /** Rounded rectangle (filled, with an optional outline) */
     function drawBox(ctx, x, y, w, h, opts = {}) {
       const { fill = color('--surface'), stroke = null, lineWidth = 2, radius = 8, opacity = 1 } = opts;
       ctx.save();
@@ -191,7 +218,7 @@
       ctx.restore();
     }
 
-    /** Circle (filled + optional stroke) */
+    /** Circle (filled, with an optional outline) */
     function drawCircle(ctx, x, y, r, opts = {}) {
       const { fill = color('--node-a'), stroke = null, lineWidth = 2, opacity = 1 } = opts;
       ctx.save();
@@ -203,7 +230,7 @@
       ctx.restore();
     }
 
-    /** Diamond shape centered at (cx, cy) */
+    /** Diamond centred at (cx, cy) */
     function drawDiamond(ctx, cx, cy, w, h, opts = {}) {
       const { fill = color('--warning'), stroke = null, lineWidth = 2, opacity = 1 } = opts;
       ctx.save();
@@ -221,7 +248,7 @@
 
     // ── Text ──────────────────────────────────────
 
-    /** Draw text with full control */
+    /** Text with control over size, weight, colour and alignment */
     function drawText(ctx, text, x, y, opts = {}) {
       const {
         size = 14, weight = '400', fillColor = color('--text'),
@@ -230,7 +257,7 @@
       ctx.save();
       ctx.globalAlpha = opacity;
       ctx.fillStyle = fillColor;
-      ctx.font = `${weight} ${size}px 'Inter', system-ui, sans-serif`;
+      ctx.font = `${weight} ${size}px system-ui, sans-serif`;
       ctx.textAlign = align;
       ctx.textBaseline = baseline;
       if (maxWidth) ctx.fillText(text, x, y, maxWidth);
@@ -238,46 +265,49 @@
       ctx.restore();
     }
 
-    /** Label inside a pill/badge shape */
+    /** A label inside a pill-shaped badge */
     function drawPill(ctx, text, x, y, opts = {}) {
       const { fill = color('--primary'), textColor = color('--text'), size = 12, px = 12, py = 4, opacity = 1 } = opts;
       ctx.save();
-      ctx.font = `500 ${size}px 'Inter', system-ui, sans-serif`;
-      const tw = ctx.measureText(text).width;
-      const pw = tw + px * 2;
-      const ph = size + py * 2;
-      drawBox(ctx, x - pw / 2, y - ph / 2, pw, ph, { fill, radius: ph / 2, opacity });
+      ctx.font = `500 ${size}px system-ui, sans-serif`;
+      const textWidth = ctx.measureText(text).width;
+      const pillWidth = textWidth + px * 2;
+      const pillHeight = size + py * 2;
+      drawBox(ctx, x - pillWidth / 2, y - pillHeight / 2, pillWidth, pillHeight, { fill, radius: pillHeight / 2, opacity });
       drawText(ctx, text, x, y, { size, weight: '500', fillColor: textColor, opacity });
       ctx.restore();
     }
 
-    // ── Lines & Arrows ────────────────────────────
+    // ── Lines and arrows ──────────────────────────
 
-    /** Arrow with arrowhead */
+    function drawArrowHead(ctx, x, y, angle, headSize) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - headSize * Math.cos(angle - 0.4), y - headSize * Math.sin(angle - 0.4));
+      ctx.lineTo(x - headSize * Math.cos(angle + 0.4), y - headSize * Math.sin(angle + 0.4));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    /** Straight arrow */
     function drawArrow(ctx, x1, y1, x2, y2, opts = {}) {
       const { strokeColor = color('--text-muted'), lineWidth = 2, headSize = 10, dash = null, opacity = 1 } = opts;
-      const angle = Math.atan2(y2 - y1, x2 - x1);
       ctx.save();
       ctx.globalAlpha = opacity;
-      ctx.beginPath();
       ctx.strokeStyle = strokeColor;
+      ctx.fillStyle = strokeColor;
       ctx.lineWidth = lineWidth;
       if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = strokeColor;
-      ctx.beginPath();
-      ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - headSize * Math.cos(angle - 0.4), y2 - headSize * Math.sin(angle - 0.4));
-      ctx.lineTo(x2 - headSize * Math.cos(angle + 0.4), y2 - headSize * Math.sin(angle + 0.4));
-      ctx.closePath();
-      ctx.fill();
+      drawArrowHead(ctx, x2, y2, Math.atan2(y2 - y1, x2 - x1), headSize);
       ctx.restore();
     }
 
-    /** Dashed line (no arrowhead) */
+    /** Dashed line without an arrowhead */
     function drawDashedLine(ctx, x1, y1, x2, y2, opts = {}) {
       const { strokeColor = color('--text-muted'), lineWidth = 1, dash = [6, 4], opacity = 1 } = opts;
       ctx.save();
@@ -293,7 +323,7 @@
       ctx.restore();
     }
 
-    /** Solid line (no arrowhead) */
+    /** Solid line without an arrowhead */
     function drawLine(ctx, x1, y1, x2, y2, opts = {}) {
       const { strokeColor = color('--text-muted'), lineWidth = 2, opacity = 1 } = opts;
       ctx.save();
@@ -307,25 +337,19 @@
       ctx.restore();
     }
 
-    /** Curved arrow (quadratic bezier) */
+    /** Curved arrow through one control point */
     function drawCurvedArrow(ctx, x1, y1, cpx, cpy, x2, y2, opts = {}) {
       const { strokeColor = color('--text-muted'), lineWidth = 2, headSize = 10, opacity = 1 } = opts;
-      const angle = Math.atan2(y2 - cpy, x2 - cpx);
       ctx.save();
       ctx.globalAlpha = opacity;
       ctx.strokeStyle = strokeColor;
+      ctx.fillStyle = strokeColor;
       ctx.lineWidth = lineWidth;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.quadraticCurveTo(cpx, cpy, x2, y2);
       ctx.stroke();
-      ctx.fillStyle = strokeColor;
-      ctx.beginPath();
-      ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - headSize * Math.cos(angle - 0.4), y2 - headSize * Math.sin(angle - 0.4));
-      ctx.lineTo(x2 - headSize * Math.cos(angle + 0.4), y2 - headSize * Math.sin(angle + 0.4));
-      ctx.closePath();
-      ctx.fill();
+      drawArrowHead(ctx, x2, y2, Math.atan2(y2 - cpy, x2 - cpx), headSize);
       ctx.restore();
     }
 
@@ -335,22 +359,19 @@
     function easeInOut(t) { return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; }
     function easeOut(t) { return 1 - (1 - t) * (1 - t); }
     function easeIn(t) { return t * t; }
+    function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
 
-    /** Clamp value between min and max */
-    function clamp(val, min, max) { return Math.min(max, Math.max(min, val)); }
-
-    /** Sub-progress: map a portion of 0-1 to its own 0-1 range */
+    /** Map one part of a step's 0-1 progress onto its own 0-1 range */
     function subProgress(progress, start, end) {
       return clamp((progress - start) / (end - start), 0, 1);
     }
 
-    /** Animated moving packet/message between two points */
+    /** A labelled packet travelling between two points */
     function drawMovingPacket(ctx, x1, y1, x2, y2, progress, label, opts = {}) {
       const { fill = color('--data'), textColor = '#fff', size = 13, width = 80, height = 28 } = opts;
       const t = easeInOut(clamp(progress, 0, 1));
       const x = lerp(x1, x2, t);
       const y = lerp(y1, y2, t);
-      // Shadow for depth
       ctx.save();
       ctx.shadowColor = fill;
       ctx.shadowBlur = 12;
@@ -359,22 +380,21 @@
       drawText(ctx, label, x, y, { size, weight: '600', fillColor: textColor });
     }
 
-    /** Glow effect wrapper */
-    function withGlow(ctx, drawFn, glowColor = color('--accent'), blur = 15) {
+    /** Run a drawing function with a glow around what it draws */
+    function withGlow(ctx, drawFunction, glowColor = color('--accent'), blur = 15) {
       ctx.save();
       ctx.shadowColor = glowColor;
       ctx.shadowBlur = blur;
-      drawFn();
+      drawFunction();
       ctx.restore();
     }
 
-    /** Pulsing opacity (for highlighting) */
+    /** A value that swings between 0 and 1, for pulsing highlights */
     function pulse(time, speed = 2) {
       return 0.5 + 0.5 * Math.sin(time * speed * Math.PI);
     }
 
-    // ── Expose drawing library globally ───────────
-    // So content section can use them without imports
+    // The lesson content below uses these by name.
     Object.assign(window, {
       color, drawBox, drawCircle, drawDiamond, drawText, drawPill,
       drawArrow, drawDashedLine, drawLine, drawCurvedArrow,
@@ -384,52 +404,49 @@
 
 
     /* ═══════════════════════════════════════════════
-       CONTENT — FILL THIS SECTION
+       LESSON CONTENT — THE ONLY PART TO REPLACE
 
-       You MUST define:
-       1. STEPS array — each step has:
-          - draw(ctx, progress, W, H, stepIndex) — REQUIRED, animation during this step
-          - drawResult(ctx, W, H, stepIndex) — OPTIONAL, what persists after step completes
-            (e.g., an arrow stays but the moving packet is gone)
-            If omitted, draw(ctx, 1, ...) is used as fallback.
+       LESSON  title, subtitle and source links.
+       STEPS   one entry per step:
+         title, explain              plain text
+         draw(ctx, progress, W, H, stepIndex)
+                                     required; progress runs 0 → 1
+         drawResult(ctx, W, H, stepIndex)
+                                     optional; what stays on screen
+                                     once the step is over. Without
+                                     it, draw(ctx, 1, ...) is used.
+       drawBackground(ctx, W, H)     optional; behind every frame
+       drawOverlay(ctx, W, H, step, progress)
+                                     optional; on top of every frame
 
-       2. (optional) drawBackground(ctx, W, H)
-          — static elements drawn every frame behind everything
-
-       3. (optional) drawOverlay(ctx, W, H, currentStep, progress)
-          — drawn on top every frame
-
-       Drawing library (all take ctx as first arg):
-         Shapes:    drawBox, drawCircle, drawDiamond
-         Text:      drawText, drawPill
-         Lines:     drawArrow, drawDashedLine, drawLine, drawCurvedArrow
-         Animate:   drawMovingPacket, withGlow, pulse
-         Math:      lerp, easeInOut, easeOut, easeIn, clamp, subProgress
-         Theme:     color('--var-name')
-
-       Use relative positions: W * 0.25, H * 0.1, etc.
-       Use subProgress(progress, 0, 0.5) to sequence
-       animations within a single step.
+       Use positions relative to the canvas: W * 0.25, H * 0.1.
        ═══════════════════════════════════════════════ */
 
     // __CONTENT_START__
 
+    const LESSON = {
+      title: "Example lesson",
+      subtitle: "Replace this content with the real lesson.",
+      sources: [
+        // { label: "RFC 9293", url: "https://www.rfc-editor.org/rfc/rfc9293" }
+      ]
+    };
+
     const STEPS = [
       {
         title: "Example step",
-        explain: "Replace this with your steps. Open the template docs in SKILL.md for the full API reference.",
-        // draw() — runs during animation (progress: 0→1)
+        explain: "A message travels from left to right. Replace this with your steps.",
         draw(ctx, progress, W, H) {
-          // Static part (arrow line)
+          // Stays: the arrow.
           drawArrow(ctx, W * 0.25, H * 0.5, W * 0.75, H * 0.5, { strokeColor: color('--accent') });
-          // Animated part (moving packet — only visible during this step)
+          // Passes: the packet, visible only while this step plays.
           drawMovingPacket(ctx, W * 0.25, H * 0.5, W * 0.75, H * 0.5, progress, 'SYN');
-          // Label fades in at end
-          const labelP = subProgress(progress, 0.7, 1);
-          if (labelP > 0) drawPill(ctx, 'SENT', W * 0.5, H * 0.35, { fill: color('--success') });
+          // Appears at the end: the label.
+          const labelProgress = subProgress(progress, 0.7, 1);
+          if (labelProgress > 0) {
+            drawPill(ctx, 'SENT', W * 0.5, H * 0.35, { fill: color('--success'), opacity: labelProgress });
+          }
         },
-        // drawResult() — what stays on screen after this step completes
-        // (no moving packet, just the arrow + label)
         drawResult(ctx, W, H) {
           drawArrow(ctx, W * 0.25, H * 0.5, W * 0.75, H * 0.5, { strokeColor: color('--accent') });
           drawPill(ctx, 'SENT', W * 0.5, H * 0.35, { fill: color('--success') });
@@ -442,334 +459,250 @@
 
     // __CONTENT_END__
 
-    // Keep named content callbacks compatible with the original template.
     if (typeof drawBackground === 'function') window.drawBackground = drawBackground;
     if (typeof drawOverlay === 'function') window.drawOverlay = drawOverlay;
 
 
     /* ═══════════════════════════════════════════════
-       APP COMPONENT — DO NOT MODIFY
-       Preact component handles all UI: canvas, controls,
-       step navigation, keyboard, speed, progress bar.
+       PLAYER — NO NEED TO CHANGE
+       Wires the buttons and keys above to the steps,
+       runs the animation, and remembers the last step.
        ═══════════════════════════════════════════════ */
 
-    function App() {
-      const canvasRef = useRef(null);
-      const wrapRef = useRef(null);
+    const SECONDS_BETWEEN_STEPS = 0.5;
+    const storageKey = 'claude-teacher:demo:' + window.location.pathname;
 
-      const progressRef = useRef(null);
-      const [step, setStep] = useState(readSavedStep);
-      const [playing, setPlaying] = useState(false);
-      const [speed, setSpeed] = useState(1);
-
-      // Auto-detect dark/light preference
-      const [dark, setDark] = useState(() => {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches;
-      });
-      const [isFullscreen, setIsFullscreen] = useState(false);
-
-      // Set initial theme on mount
-      useEffect(() => {
-        document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
-      }, []);
-
-      // Persist step to localStorage
-      useEffect(() => {
-        saveStep(step);
-      }, [step]);
-
-      // Theme toggle
-      const toggleTheme = useCallback(() => {
-        setDark(d => {
-          const next = !d;
-          document.documentElement.setAttribute('data-bs-theme', next ? 'dark' : 'light');
-          // Clear color cache so canvas picks up new CSS vars
-          Object.keys(_colorCache).forEach(k => delete _colorCache[k]);
-          return next;
-        });
-      }, []);
-
-      // Fullscreen toggle
-      const toggleFullscreen = useCallback(() => {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        } else if (document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
-        }
-      }, []);
-
-      // Sync isFullscreen state with Fullscreen API events
-      useEffect(() => {
-        const onChange = () => setIsFullscreen(!!document.fullscreenElement);
-        document.addEventListener('fullscreenchange', onChange);
-        return () => document.removeEventListener('fullscreenchange', onChange);
-      }, []);
-      const animRef = useRef({ progress: 0, pauseTimer: 0, lastTs: null });
-      const dimsRef = useRef({ W: 0, H: 0 });
-
-      // Canvas setup
-      const setupCanvas = useCallback(() => {
-        const cvs = canvasRef.current;
-        const wrap = wrapRef.current;
-        if (!cvs || !wrap) return;
-        const dpr = window.devicePixelRatio || 1;
-        const rect = wrap.getBoundingClientRect();
-        const W = rect.width;
-        const H = W * 0.56;
-        cvs.width = W * dpr;
-        cvs.height = H * dpr;
-        cvs.style.width = W + 'px';
-        cvs.style.height = H + 'px';
-        const ctx = cvs.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        dimsRef.current = { W, H };
-      }, []);
-
-      // Render frame
-      const renderFrame = useCallback(() => {
-        const cvs = canvasRef.current;
-        if (!cvs) return;
-        if (progressRef.current) {
-          const pct = STEPS.length ? ((step + animRef.current.progress) / STEPS.length) * 100 : 0;
-          progressRef.current.style.width = pct + "%";
-          progressRef.current.setAttribute("aria-valuenow", String(Math.round(pct)));
-        }
-        const ctx = cvs.getContext('2d');
-        const { W, H } = dimsRef.current;
-        ctx.clearRect(0, 0, W, H);
-        // Fill canvas with theme background
-        ctx.fillStyle = color('--canvas-bg');
-        ctx.fillRect(0, 0, W, H);
-
-        if (typeof window.drawBackground === 'function') window.drawBackground(ctx, W, H);
-
-        const currentStep = step;
-        // Draw completed steps — use drawResult (persistent aftermath) if defined,
-        // otherwise fall back to draw(ctx, 1, ...) for backward compatibility
-        for (let i = 0; i < currentStep; i++) {
-          if (STEPS[i]?.drawResult) {
-            STEPS[i].drawResult(ctx, W, H, i);
-          } else if (STEPS[i]?.draw) {
-            STEPS[i].draw(ctx, 1, W, H, i);
-          }
-        }
-        // Draw current step (animating)
-        if (STEPS[currentStep]?.draw) {
-          STEPS[currentStep].draw(ctx, animRef.current.progress, W, H, currentStep);
-        }
-
-        if (typeof window.drawOverlay === 'function') {
-          window.drawOverlay(ctx, W, H, currentStep, animRef.current.progress);
-        }
-      }, [step, dark]);
-
-      // Animation loop
-      useEffect(() => {
-        const redraw = () => { setupCanvas(); renderFrame(); };
-        redraw();
-        window.addEventListener('resize', redraw);
-
-        let rafId;
-        const tick = (ts) => {
-          const a = animRef.current;
-          if (a.lastTs === null) a.lastTs = ts;
-          const dt = Math.min(0.1, Math.max(0, (ts - a.lastTs) / 1000));
-          a.lastTs = ts;
-
-          if (playing) {
-            if (a.progress < 1) {
-              a.progress = Math.min(1, a.progress + dt / speed);
-            } else {
-              a.pauseTimer += dt;
-              if (a.pauseTimer >= 0.5) {
-                if (step < STEPS.length - 1) {
-                  a.progress = 0;
-                  a.pauseTimer = 0;
-                  setStep(s => s + 1);
-                } else {
-                  setPlaying(false);
-                }
-              }
-            }
-          }
-
-          renderFrame();
-          if (playing) rafId = requestAnimationFrame(tick);
-        };
-
-        if (playing) rafId = requestAnimationFrame(tick);
-        return () => {
-          cancelAnimationFrame(rafId);
-          window.removeEventListener('resize', redraw);
-        };
-      }, [step, playing, speed, setupCanvas, renderFrame]);
-
-      // Navigation
-      const goNext = useCallback(() => {
-        if (step < STEPS.length - 1) {
-          animRef.current = { progress: 0, pauseTimer: 0, lastTs: null };
-          setStep(s => s + 1);
-        }
-      }, [step]);
-
-      const goPrev = useCallback(() => {
-        if (step > 0) {
-          animRef.current = { progress: 1, pauseTimer: 0, lastTs: null };
-          setStep(s => s - 1);
-        }
-      }, [step]);
-
-      const togglePlay = useCallback(() => {
-        if (!playing && step === STEPS.length - 1 && animRef.current.progress >= 1) {
-          animRef.current = { progress: 0, pauseTimer: 0, lastTs: null };
-          setStep(0);
-          setPlaying(true);
-        } else {
-          animRef.current.lastTs = null;
-          setPlaying(p => !p);
-        }
-      }, [playing, step]);
-
-      const resetAll = useCallback(() => {
-        setPlaying(false);
-        animRef.current = { progress: 0, pauseTimer: 0, lastTs: null };
-        setStep(0);
-        renderFrame();
-      }, [renderFrame]);
-
-      // Jump to arbitrary step (for step scrubber)
-      const goToStep = useCallback((target) => {
-        if (target < 0 || target >= STEPS.length) return;
-        setPlaying(false);
-        // If jumping forward, show completed state; if back, start animation from 0
-        animRef.current = {
-          progress: target > step ? 0 : (target < step ? 1 : animRef.current.progress),
-          pauseTimer: 0,
-          lastTs: null
-        };
-        setStep(target);
-      }, [step]);
-
-      // Keyboard
-      useEffect(() => {
-        const onKey = (e) => {
-          if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-          if (e.target?.isContentEditable || e.target?.closest?.('input, textarea, select, button, a, [contenteditable]')) return;
-          if (e.key === 'ArrowRight') { goNext(); e.preventDefault(); }
-          if (e.key === 'ArrowLeft') { goPrev(); e.preventDefault(); }
-          if (e.key === ' ') { togglePlay(); e.preventDefault(); }
-          if (e.key.toLowerCase() === 'r') { resetAll(); e.preventDefault(); }
-          if (e.key.toLowerCase() === 'f') { toggleFullscreen(); e.preventDefault(); }
-        };
-        document.addEventListener('keydown', onKey);
-        return () => document.removeEventListener('keydown', onKey);
-      }, [goNext, goPrev, togglePlay, resetAll, toggleFullscreen]);
-
-      const current = STEPS[step] || {};
-      const btnClass = dark ? 'btn-outline-light' : 'btn-outline-dark';
-      const speeds = [
-        { val: 2, label: 'Slow', icon: 'bi-chevron-right' },
-        { val: 1, label: 'Normal', icon: 'bi-forward' },
-        { val: 0.4, label: 'Fast', icon: 'bi-lightning-charge' },
-      ];
-
-      return html`
-        <div class="text-center py-2 position-relative">
-          <h1 class="gradient-title fw-bold fs-3 mb-1">__TITLE__</h1>
-          <p class="text-secondary small mb-0">__SUBTITLE__</p>
-          <div class="demo-header-actions position-absolute top-0 end-0 mt-1 me-1 d-flex gap-1">
-            <button class="btn btn-sm border-0"
-                    onClick=${toggleFullscreen} aria-label=${isFullscreen ? 'Exit fullscreen' : 'Fullscreen'} title=${isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-                    style="font-size: 1.2rem; opacity: 0.6;">
-              <i class="bi ${isFullscreen ? 'bi-fullscreen-exit' : 'bi-fullscreen'}"></i>
-            </button>
-            <button class="btn btn-sm border-0"
-                    onClick=${toggleTheme} aria-label=${dark ? 'Switch to light mode' : 'Switch to dark mode'} title=${dark ? 'Switch to light mode' : 'Switch to dark mode'}
-                    style="font-size: 1.2rem; opacity: 0.6;">
-              <i class="bi ${dark ? 'bi-sun' : 'bi-moon-fill'}"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="canvas-wrap rounded-4 overflow-hidden" ref=${wrapRef}>
-          <canvas ref=${canvasRef} role="img" aria-label=${current.title + ": " + current.explain}></canvas>
-        </div>
-
-        <div class="progress progress-accent" style="height: 3px;">
-          <div class="progress-bar" ref=${progressRef} role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="width: 0%;"></div>
-        </div>
-
-        <div class="d-flex justify-content-center align-items-center gap-2 py-1 flex-wrap">
-          ${STEPS.map((_, i) => html`
-            <button class="step-dot ${i < step ? 'completed' : ''} ${i === step ? 'active' : ''}"
-                    onClick=${() => goToStep(i)}
-                    aria-label=${'Step ' + (i + 1) + ': ' + (STEPS[i].title || '')}
-                    aria-current=${i === step ? 'step' : undefined}
-                    title=${'Step ' + (i + 1) + ': ' + (STEPS[i].title || '')}></button>
-          `)}
-        </div>
-
-        <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 p-3 rounded-4"
-             style="background: var(--surface); border: 1px solid rgba(255,255,255,0.06);">
-          <button class="btn ${btnClass} btn-sm d-inline-flex align-items-center gap-1"
-                  onClick=${goPrev} disabled=${step === 0} aria-label="Previous step" title="Previous (←)">
-            <i class="bi bi-skip-backward-fill"></i><span class="btn-label">Prev</span>
-          </button>
-          <button class="btn ${btnClass} btn-sm btn-glow d-inline-flex align-items-center gap-1 ${playing ? 'active' : ''}"
-                  onClick=${togglePlay} aria-label=${playing ? 'Pause' : 'Play'} aria-pressed=${playing} title="Play / Pause (Space)">
-            <i class="bi ${playing ? 'bi-pause-fill' : 'bi-play-fill'}"></i>
-            <span class="btn-label">${playing ? 'Pause' : 'Play'}</span>
-          </button>
-          <button class="btn ${btnClass} btn-sm d-inline-flex align-items-center gap-1"
-                  onClick=${goNext} disabled=${step === STEPS.length - 1} aria-label="Next step" title="Next (→)">
-            <i class="bi bi-skip-forward-fill"></i><span class="btn-label">Next</span>
-          </button>
-          <button class="btn ${btnClass} btn-sm" onClick=${resetAll} aria-label="Reset" title="Reset (R)">
-            <i class="bi bi-arrow-counterclockwise"></i>
-          </button>
-
-          <span class="text-secondary small ms-2" style="font-variant-numeric: tabular-nums; min-width: 100px;">
-            Step ${step + 1} of ${STEPS.length}
-          </span>
-
-          <div class="speed-group d-flex align-items-center gap-1 rounded-3 p-1 ms-auto">
-            <small class="text-uppercase fw-semibold px-1 d-none d-sm-inline"
-                   style="font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.05em;">Speed</small>
-            ${speeds.map(s => html`
-              <button class="btn btn-sm btn-speed border-0 ${speed === s.val ? 'active' : ''}"
-                style="background: transparent; color: var(--text-muted); font-size: 0.78rem;"
-                onClick=${() => setSpeed(s.val)} aria-label=${s.label + " speed"} aria-pressed=${speed === s.val} title=${s.label}>
-                <i class="bi ${s.icon}"></i>
-              </button>
-            `)}
-          </div>
-        </div>
-
-        <div class="text-center fw-semibold" style="color: var(--accent); min-height: 1.4em;">
-          ${current.title || ''}
-        </div>
-
-        <div class="explanation-panel rounded-4 p-3" style="color: var(--text-muted); line-height: 1.7; min-height: 60px;">
-          ${current.explain || ''}
-        </div>
-
-        <div class="text-center small" style="font-size: 0.72rem; color: var(--text-dim);">
-          <kbd>←</kbd> <kbd>→</kbd> navigate${' '}
-          <kbd>Space</kbd> play/pause${' '}
-          <kbd>R</kbd> reset${' '}
-          <kbd>F</kbd> fullscreen
-        </div>
-
-        <footer class="text-center text-secondary" style="font-size: 0.75rem;">
-          __SOURCE_HTML__
-          <br/>Generated by Claude Teacher
-        </footer>
-      `;
+    function readSavedStep() {
+      try {
+        const saved = Number(localStorage.getItem(storageKey));
+        return Number.isInteger(saved) && saved >= 0 && saved < STEPS.length ? saved : 0;
+      } catch { return 0; }
+    }
+    function saveStep(step) {
+      try { localStorage.setItem(storageKey, String(step)); } catch { /* Storage can be unavailable for local files. */ }
     }
 
-    const appRoot = document.getElementById('app');
-    appRoot.textContent = '';
-    render(html`<${App} />`, appRoot);
+    const element = (id) => document.getElementById(id);
+    const canvas = element('canvas');
+    const speedButtons = { 2: element('speed-slow'), 1: element('speed-normal'), 0.4: element('speed-fast') };
+
+    const state = {
+      step: readSavedStep(),
+      progress: 0,           // 0 → 1 through the current step's animation
+      mode: 'idle',          // 'idle', 'step' (finish this step, then stop) or 'play'
+      secondsPerStep: 1,
+      pause: 0,              // time waited between steps while playing
+      lastTimestamp: null,
+      width: 0,
+      height: 0,
+    };
+
+    function sizeCanvas() {
+      const scale = window.devicePixelRatio || 1;
+      state.width = element('canvas-frame').getBoundingClientRect().width;
+      state.height = state.width * 0.56;
+      canvas.width = state.width * scale;
+      canvas.height = state.height * scale;
+      canvas.style.height = state.height + 'px';
+      canvas.getContext('2d').setTransform(scale, 0, 0, scale, 0, 0);
+    }
+
+    function drawFrame() {
+      const ctx = canvas.getContext('2d');
+      const { width, height, step, progress } = state;
+      ctx.fillStyle = color('--canvas-bg');
+      ctx.fillRect(0, 0, width, height);
+
+      if (typeof window.drawBackground === 'function') window.drawBackground(ctx, width, height);
+      // Earlier steps show what they left behind; the current one animates.
+      for (let index = 0; index < step; index++) {
+        if (STEPS[index].drawResult) STEPS[index].drawResult(ctx, width, height, index);
+        else STEPS[index].draw(ctx, 1, width, height, index);
+      }
+      if (STEPS[step]) STEPS[step].draw(ctx, progress, width, height, step);
+      if (typeof window.drawOverlay === 'function') window.drawOverlay(ctx, width, height, step, progress);
+
+      const percent = STEPS.length ? ((step + progress) / STEPS.length) * 100 : 0;
+      element('progress-bar').style.width = percent + '%';
+      element('progress-bar').setAttribute('aria-valuenow', String(Math.round(percent)));
+    }
+
+    function updateInterface() {
+      const current = STEPS[state.step] || {};
+      const playing = state.mode === 'play';
+      element('step-title').textContent = current.title || '';
+      element('step-explanation').textContent = current.explain || '';
+      element('step-counter').textContent = `Step ${state.step + 1} of ${STEPS.length}`;
+      canvas.setAttribute('aria-label', `${current.title || ''}: ${current.explain || ''}`);
+
+      element('previous-button').disabled = state.step === 0;
+      element('next-button').disabled = state.step === STEPS.length - 1;
+      element('play-button').textContent = playing ? '❚❚ Pause' : '▶ Play';
+      element('play-button').setAttribute('aria-pressed', String(playing));
+      element('play-button').classList.toggle('active', playing);
+
+      stepDots.forEach((dot, index) => {
+        dot.classList.toggle('completed', index < state.step);
+        dot.classList.toggle('current', index === state.step);
+      });
+      for (const [seconds, button] of Object.entries(speedButtons)) {
+        const selected = Number(seconds) === state.secondsPerStep;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      }
+    }
+
+    function showStep(step, progress) {
+      state.step = clamp(step, 0, STEPS.length - 1);
+      state.progress = progress;
+      state.pause = 0;
+      saveStep(state.step);
+      updateInterface();
+      drawFrame();
+    }
+
+    function run(mode) {
+      const wasIdle = state.mode === 'idle';
+      state.mode = mode;
+      updateInterface();
+      if (wasIdle && mode !== 'idle') {
+        state.lastTimestamp = null;
+        requestAnimationFrame(tick);
+      }
+    }
+
+    function tick(timestamp) {
+      if (state.mode === 'idle') return;
+      const elapsed = state.lastTimestamp === null ? 0 : clamp((timestamp - state.lastTimestamp) / 1000, 0, 0.1);
+      state.lastTimestamp = timestamp;
+
+      if (state.progress < 1) {
+        state.progress = Math.min(1, state.progress + elapsed / state.secondsPerStep);
+      } else if (state.mode === 'step') {
+        state.mode = 'idle';
+      } else {
+        state.pause += elapsed;
+        if (state.pause >= SECONDS_BETWEEN_STEPS) {
+          if (state.step < STEPS.length - 1) showStep(state.step + 1, 0);
+          else state.mode = 'idle';
+        }
+      }
+
+      drawFrame();
+      if (state.mode === 'idle') updateInterface();
+      else requestAnimationFrame(tick);
+    }
+
+    // Moving forward plays the new step once; moving back shows the earlier step finished.
+    function goNext() {
+      if (state.step >= STEPS.length - 1) return;
+      showStep(state.step + 1, 0);
+      run(state.mode === 'play' ? 'play' : 'step');
+    }
+    function goPrevious() {
+      if (state.step === 0) return;
+      run('idle');
+      showStep(state.step - 1, 1);
+    }
+    function goToStep(step) {
+      run('idle');
+      showStep(step, step > state.step ? 0 : 1);
+      if (state.progress === 0) run('step');
+    }
+    function togglePlay() {
+      if (state.mode === 'play') { run('idle'); return; }
+      const atTheEnd = state.step === STEPS.length - 1 && state.progress >= 1;
+      if (atTheEnd) showStep(0, 0);
+      run('play');
+    }
+    function startOver() {
+      run('idle');
+      showStep(0, 0);
+    }
+    function setSpeed(secondsPerStep) {
+      state.secondsPerStep = secondsPerStep;
+      updateInterface();
+    }
+
+    function setTheme(dark) {
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      element('theme-button').textContent = dark ? 'Light mode' : 'Dark mode';
+      // The canvas reads its colours from CSS, so forget the old ones.
+      Object.keys(colorCache).forEach((name) => delete colorCache[name]);
+      drawFrame();
+    }
+    function toggleTheme() {
+      setTheme(document.documentElement.getAttribute('data-theme') !== 'dark');
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function onKeyDown(event) {
+      if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      // Typing in a field is never a shortcut.
+      if (target?.isContentEditable || target?.closest?.('input, textarea, select')) return;
+      // Space on a focused button or link already activates it; do not act twice.
+      // Arrows, R and F keep working there, so the keys still respond after a click.
+      const onControl = Boolean(target?.closest?.('button, a'));
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      const actions = { ArrowRight: goNext, ArrowLeft: goPrevious, r: startOver, f: toggleFullscreen };
+      if (key === ' ' && !onControl) actions[' '] = togglePlay;
+      if (!actions[key]) return;
+      actions[key]();
+      event.preventDefault();
+    }
+
+    // ── Fill in the page from LESSON and STEPS ────
+
+    document.title = LESSON.title;
+    element('lesson-title').textContent = LESSON.title;
+    element('lesson-subtitle').textContent = LESSON.subtitle || '';
+
+    // Only real web links become links, and every label is inserted as text.
+    for (const source of LESSON.sources || []) {
+      if (!/^https?:\/\//i.test(source.url || '')) continue;
+      const link = document.createElement('a');
+      link.href = source.url;
+      link.textContent = source.label || source.url;
+      link.rel = 'noopener noreferrer';
+      element('sources').append('Source: ', link, ' · ');
+    }
+
+    const stepDots = STEPS.map((step, index) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'step-dot';
+      dot.title = `Step ${index + 1}: ${step.title || ''}`;
+      dot.setAttribute('aria-label', dot.title);
+      dot.addEventListener('click', () => goToStep(index));
+      element('step-dots').append(dot);
+      return dot;
+    });
+
+    element('previous-button').addEventListener('click', goPrevious);
+    element('next-button').addEventListener('click', goNext);
+    element('play-button').addEventListener('click', togglePlay);
+    element('reset-button').addEventListener('click', startOver);
+    element('theme-button').addEventListener('click', toggleTheme);
+    element('fullscreen-button').addEventListener('click', toggleFullscreen);
+    for (const [seconds, button] of Object.entries(speedButtons)) {
+      button.addEventListener('click', () => setSpeed(Number(seconds)));
+    }
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('fullscreenchange', () => {
+      element('fullscreen-button').textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+    });
+    window.addEventListener('resize', () => { sizeCanvas(); drawFrame(); });
+
+    sizeCanvas();
+    setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
+    updateInterface();
     })();
   </script>
 </body>

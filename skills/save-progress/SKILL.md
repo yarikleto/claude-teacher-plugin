@@ -1,97 +1,30 @@
 ---
 name: save-progress
-description: Save new learning evidence after explanations or assessments, or when the student says "save this". Preserve existing records and avoid duplicate events without ending the lesson. Does not require a hook reminder.
+description: Load this in any turn before running the teacher plugin's save helper or reading the plugin's own files; it is what allows exactly those two things. Also use it when the student says "save this" or asks whether their progress is saved, and whenever learning happened in the conversation that is not recorded yet.
+user-invocable: false
+allowed-tools: Bash(python3 -I -B "${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" *) Read(/${CLAUDE_PLUGIN_ROOT}/**)
 ---
 
+# Save progress
 
-Before accessing education data, read `${CLAUDE_PLUGIN_ROOT}/references/education-data.md`. Resolve every `<education-db>` below using that contract. Current session ID: `${CLAUDE_SESSION_ID}`.
+For the rest of this turn you may, without asking the student:
 
-# Save Progress
+- run the save helper, always in exactly this shape, with the request as one single-quoted JSON argument (write an apostrophe inside it as `'\''`):
 
-Mid-session checkpoint that persists everything learned so far to the global education DB. Unlike `/claude-teacher:summary` (which ends the session), this saves state and keeps going.
+  ```bash
+  python3 -I -B "${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" OPERATION '{"session": "${CLAUDE_SESSION_ID}", ...}'
+  ```
 
-## Invocation
+- read files inside `${CLAUDE_PLUGIN_ROOT}`.
 
-`/claude-teacher:save-progress` — save everything from the current session so far
+Nothing else is allowed by this skill. This permission ends with the turn: load this skill again in any later turn that saves. Never chain another command onto the save command, and never send the request on standard input.
 
-## Process
+The rules for every operation and for what counts as learning are in `${CLAUDE_PLUGIN_ROOT}/references/saving-progress.md`. Read them once per session.
 
-### 1. Analyze Current Session
+## When the student asks to save
 
-Review the conversation so far and identify:
-- New topics explained (not yet in DB)
-- Quiz results (not yet saved)
-- Challenge results (not yet saved)
-- New misconceptions discovered
-- Misconceptions resolved
-- Depth changes observed
-- Any new info about the student's preferences
+Go through the conversation since the last save and record each thing once: a topic explained for the first time (`taught`), a finished quiz, challenge or teach-back (`finish-assessment` with the id from its start), a misunderstanding found or cleared (`misconception`), a preference they shared (`setup` with that `profile` field), a diagram, demo or comparison (`seen`). Repeats are harmless: the helper never moves a review date twice.
 
-### 2. Update Topic Files
+Confirm in one line what was saved, for example "Saved: recursion and your quiz result (4 of 5)." If nothing new had happened, say their progress is already up to date. If a save fails, say plainly what could not be saved; do not retry in a loop.
 
-Read and merge each topic touched this session using the shared contract. This is an example for a newly taught topic, not a replacement for an existing record. Preserve assessment dates and intervals on repeated saves. Create or update `<education-db>/topics/<slug>.json`:
-
-```json
-{
-  "name": "Topic Name",
-  "slug": "topic-name",
-  "status": "weak|learned|solid",
-  "depth": "surface|working|deep",
-  "first_seen": "[date first encountered]",
-  "last_reviewed": null,
-  "next_review": "[first review or existing date]",
-  "review_interval_days": 1,
-  "quiz_scores": [],
-  "misconceptions": [],
-  "prerequisites": [],
-  "related_topics": [],
-  "notes": ""
-}
-```
-
-### 3. Save Any Unsaved Quiz Records
-
-For each quiz taken this session that hasn't been saved yet, write to `<education-db>/quizzes/[date]_[topic-slug]_[quiz-id].json`.
-
-### 4. Update Dashboard
-
-Update `<education-db>/dashboard.json`:
-- Refresh all topic statuses
-- Recalculate stats
-- Update `last_session` and `current_topic`
-
-### 5. Append to Session Log
-
-Add entries to `<education-db>/sessions/[date].jsonl` for any events not yet logged:
-
-```jsonl
-{"time": "[now]", "event": "checkpoint", "topics_saved": ["..."], "note": "mid-session save"}
-```
-
-### 6. Update Student Profile
-
-If you learned anything new about the student (preferences, background, goals), update `<education-db>/student.json`.
-
-### 7. Update Project-Local Tracking
-
-Sync `memory/knowledge_gaps.md` with the current state if it exists.
-
-### 8. Confirm
-
-```
-── Progress Saved ────────────────────────
-  Topics updated: [list]
-  Quizzes saved: [count]
-  Misconceptions recorded: [count]
-  Dashboard synced: ✓
-
-  Keep going! Your progress is safe.
-──────────────────────────────────────────
-```
-
-## Rules
-
-- This is a NON-DESTRUCTIVE operation — it only adds/updates, never deletes
-- Don't end the session — just save and continue
-- If there's nothing new to save, say so: "Everything is already saved — nothing new since last checkpoint."
-- Keep the confirmation brief — the student wants to keep learning, not read a report
+When you are saving on your own initiative, say nothing about it and carry on.

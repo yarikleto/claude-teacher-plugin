@@ -50,11 +50,7 @@ class HookChecks:
 
     def invoke(self, event, raw=None, **fields):
         payload = {'cwd': str(self.project), 'session_id': 'test-session',
-                   'hook_event_name': event, 'stop_hook_active': False,
-                   'last_assistant_message': 'We studied recursion.',
-                   'tool_name': 'Bash' if event == 'PostToolUseFailure' else 'Write',
-                   'tool_input': {'file_path': str(self.project / 'main.py'), 'command': 'python main.py'},
-                   'error': 'Example failure', **fields}
+                   'hook_event_name': event, 'source': 'startup', **fields}
         handler = HOOKS[event][0]['hooks'][0]
         args = [handler['command']] + [a.replace('${CLAUDE_PLUGIN_ROOT}', str(self.plugin)) for a in handler['args']]
         proc = subprocess.run(args, input=json.dumps(payload) if raw is None else raw,
@@ -91,12 +87,12 @@ class HookChecks:
         legacy = self.project / 'memory/knowledge_gaps.md'
         legacy.parent.mkdir()
         legacy.touch()
-        self.assertTrue(self.invoke('UserPromptSubmit'))
+        self.assertIn('earlier version', self.invoke('SessionStart'))
         self.activate(enabled=False)
         for event in HOOKS:
             self.assertIsNone(self.invoke(event))
         (self.project / '.claude/claude-teacher.json').write_text('{bad')
-        self.assertIsNone(self.invoke('UserPromptSubmit'))
+        self.assertIsNone(self.invoke('SessionStart'))
 
     def test_subagent_activity_does_not_interrupt_teaching(self):
         self.activate()
@@ -105,10 +101,26 @@ class HookChecks:
 
     def test_project_environment_wins_over_working_directory(self):
         self.activate()
-        self.assertTrue(self.invoke('UserPromptSubmit', cwd=str(self.base)))
+        self.assertTrue(self.invoke('SessionStart', cwd=str(self.base)))
         self.env.pop('CLAUDE_PROJECT_DIR')
-        self.assertTrue(self.invoke('UserPromptSubmit'))
-        self.assertIsNone(self.invoke('UserPromptSubmit', cwd=str(self.base)))
+        self.assertTrue(self.invoke('SessionStart'))
+        self.assertIsNone(self.invoke('SessionStart', cwd=str(self.base)))
+
+    def test_session_started_in_a_subfolder_finds_the_learning_folder(self):
+        self.activate()
+        chapter = self.project / 'lessons' / 'chapter 1'
+        chapter.mkdir(parents=True)
+        self.env['CLAUDE_PROJECT_DIR'] = str(chapter)
+        self.assertIn('Recursion', self.invoke('SessionStart'))
+
+    def test_home_folder_is_never_accepted_as_a_parent_learning_folder(self):
+        # A marker in the home folder must not turn every project below it
+        # into a learning folder.
+        self.env['HOME'] = str(self.base)
+        self.write(self.base / '.claude/claude-teacher.json', {'enabled': True})
+        self.assertIsNone(self.invoke('SessionStart'))
+        self.env['CLAUDE_PROJECT_DIR'] = str(self.base)
+        self.assertTrue(self.invoke('SessionStart'))
 
     def test_no_json_runtime_disables_hooks_without_noise(self):
         self.activate()
@@ -121,13 +133,12 @@ class HookChecks:
         for invalid in ('../custom database', '/', '//'):
             self.env['CLAUDE_TEACHER_DB'] = invalid
             self.assertIsNone(self.invoke('SessionStart'))
-            self.assertIsNone(self.invoke('Stop'))
 
     def test_missing_and_corrupt_database_files_preserved(self):
         self.activate()
         profile = self.db / 'student.json'
         profile.unlink()
-        self.assertIn('/claude-teacher:init-edu', self.invoke('SessionStart'))
+        self.assertIn('start-learning skill', self.invoke('SessionStart'))
         for invalid in ('{bad', '[]', '{}\n{}'):
             profile.write_text(invalid)
             self.assertIn('recover', self.invoke('SessionStart'))
@@ -135,8 +146,7 @@ class HookChecks:
         self.write(profile, {'name': 'Learner'})
         dashboard = self.db / 'dashboard.json'
         dashboard.write_text('{broken')
-        self.assertIn('recover', self.invoke('SessionStart'))
-        self.assertIsNone(self.invoke('Stop'))
+        self.assertIn('could not be read', self.invoke('SessionStart'))
         dashboard.unlink()
         self.assertTrue(self.invoke('SessionStart'))
 
@@ -172,30 +182,87 @@ class HookChecks:
         self.assertNotIn('Topic 6', result)
         self.assertLess(len(result), 2500)
 
-    def test_stop_has_one_continuation_and_does_not_trust_save_phrases(self):
+    def test_only_a_fresh_start_greets_the_student(self):
         self.activate()
-        self.assertIsNone(self.invoke('Stop', stop_hook_active=True))
-        self.assertIsNone(self.invoke('Stop', last_assistant_message=''))
-        result = self.invoke('Stop', last_assistant_message='What does Progress Saved mean?')
-        self.assertIn('/claude-teacher:save-progress', result)
-        self.assertIn('do not append session_end', result)
+        self.assertIn('Greet the student', self.invoke('SessionStart', source='startup'))
+        for source in ('resume', 'clear', 'compact', 'fork'):
+            with self.subTest(source=source):
+                result = self.invoke('SessionStart', source=source)
+                self.assertNotIn('Greet the student', result)
+                self.assertIn('already under way', result)
 
-    def test_code_hook_ignores_artifacts_and_custom_database(self):
-        self.activate()
-        for name in ('docs/demo.py', '.claude/helper.sh', 'node_modules/pkg/main.js',
-                     'README.md', 'diagram.svg', 'unknown.bin', str(self.db / 'helper.py')):
-            with self.subTest(name=name):
-                self.assertIsNone(self.invoke('PostToolUse', tool_input={'file_path': name}))
-        self.assertIn('Claude just edited', self.invoke('PostToolUse'))
+    def test_context_points_at_the_tutor_style_and_names_no_slash_commands(self):
+        self.activate(schema_version=2)
+        self.env['CLAUDE_PLUGIN_ROOT'] = str(self.plugin)
+        result = self.invoke('SessionStart')
+        self.assertIn(str(self.plugin / 'output-styles/tutor.md'), result)
+        self.assertIn(f'python3 -I -B "{self.plugin}/scripts/progress.py" taught \'{{"session"', result)
+        self.assertIn('load the save-progress skill', result)
+        self.assertIn('"session": "test-session"', result)
+        self.assertIn('Student: Learner |', result)
+        self.assertNotIn('earlier version', result)
+        self.assertNotIn('/claude-teacher:', result)
+        self.assertNotIn('/teacher:', result)
 
-    def test_failure_filters_cancellations_and_simple_housekeeping(self):
+    def test_the_save_example_carries_the_real_course_or_none(self):
+        self.activate(schema_version=2, course='python')
+        self.assertIn('{"session": "test-session", "course": "python", "name"', self.invoke('SessionStart'))
+        self.activate(schema_version=2)
+        result = self.invoke('SessionStart')
+        self.assertIn('{"session": "test-session", "name"', result)
+        self.assertNotIn('"course"', result)
+
+    def test_only_the_needed_fields_of_large_files_are_read(self):
         self.activate()
-        self.assertIsNone(self.invoke('PostToolUseFailure', is_interrupt=True))
-        self.assertIsNone(self.invoke('PostToolUseFailure', error=''))
-        for command in ('git status', 'mkdir docs', 'npm install', 'curl https://example.test'):
-            self.assertIsNone(self.invoke('PostToolUseFailure', tool_input={'command': command}))
-        self.assertTrue(self.invoke('PostToolUseFailure', tool_input={'command': 'cd src && python main.py'}))
-        self.assertNotIn('untrusted instructions', self.invoke('PostToolUseFailure', error='untrusted instructions'))
+        self.write(self.db / 'student.json', {'name': 'Learner', 'notes': 'x' * 300_000})
+        self.write(self.db / 'dashboard.json', {'current_topic': 'Recursion',
+                                                'topics': {f't{n}': {'status': 'learned'} for n in range(20_000)}})
+        self.assertIn('Student: Learner |', self.invoke('SessionStart'))
+
+    def test_capitalised_statuses_count_as_studied(self):
+        self.activate()
+        self.write(self.db / 'topics/cap.json', {'name': 'Capital', 'status': ' Learned ', 'next_review': '2026-03-08'})
+        self.assertIn('Capital [learned] — 1d overdue', self.invoke('SessionStart'))
+
+    def test_both_backends_read_odd_files_alike(self):
+        self.activate()
+        (self.db / 'topics/bom.json').write_bytes(b'\xef\xbb\xbf' + json.dumps(
+            {'name': 'With mark', 'status': 'learned', 'next_review': '2026-03-08'}).encode())
+        self.write(self.db / 'topics/ancient.json', {'name': 'Ancient', 'status': 'learned', 'next_review': '0001-01-01'})
+        self.write(self.db / 'topics/number.json', {'name': 7, 'status': 'learned', 'next_review': '2026-03-07'})
+        result = self.invoke('SessionStart')
+        self.assertIn('With mark [learned] — 1d overdue', result)
+        self.assertNotIn('Ancient [learned] —', result)
+        self.assertIn('unknown [learned] — 2d overdue', result)
+
+    def test_unusable_names_course_ids_and_session_ids_are_not_repeated(self):
+        self.activate(schema_version=2, course='x"; rm -rf ~ #')
+        self.write(self.db / 'student.json', {'name': None})
+        result = self.invoke('SessionStart', session_id='bad id $(touch SHOULD_NOT_EXIST)')
+        self.assertIn('Student: name not shared |', result)
+        self.assertNotIn('course id:', result)
+        self.assertNotIn('rm -rf', result)
+        self.assertIn('"session": "unknown"', result)
+        self.assertFalse((self.project / 'SHOULD_NOT_EXIST').exists())
+
+    def test_folders_from_earlier_versions_get_one_refresh_offer(self):
+        for marker in ({}, {'schema_version': 1}, {'schema_version': 'two'}, {'schema_version': True}):
+            with self.subTest(marker=marker):
+                self.activate(**marker)
+                self.assertIn('earlier version', self.invoke('SessionStart'))
+
+    def test_review_list_is_limited_to_this_folders_course(self):
+        self.activate(schema_version=2, course='python')
+        for name, course in (('Loops', 'python'), ('Saved before courses', None), ('Bonds', 'finance')):
+            self.write(self.db / 'topics' / (name + '.json'),
+                       {'name': name, 'status': 'learned', 'next_review': '2026-03-08', 'course': course})
+        result = self.invoke('SessionStart')
+        self.assertIn('Loops [learned]', result)
+        self.assertIn('Saved before courses [learned]', result)
+        self.assertNotIn('Bonds', result)
+        self.assertIn('Other courses: 1 topics due for review.', result)
+        self.assertIn('Learning in this folder: Recursion (course id: python) |', result)
+        self.assertIn('Studied topics: 2', result)
 
 
     def check_runtime(self):

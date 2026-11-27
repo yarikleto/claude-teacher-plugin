@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" role="img" aria-labelledby="title desc">
+  <title id="title">A first lesson</title>
+  <desc id="desc">A student says they want to learn Python from scratch. The tutor sets up, explains what a variable is in one sentence and with an everyday picture, asks one question, confirms the answer and schedules a review for tomorrow.</desc>
+  <defs>
+    <style>
+      text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14.5px; }
+      .you { fill: #f0c040; }
+      .tutor { fill: #e6e9f2; }
+      .dim { fill: #8b93ad; }
+      .code { fill: #7fd1ff; }
+      .good { fill: #4ecca3; }
+      .chip { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; fill: #dfe5f3; }
+      /* Everything is visible without animation; only the cursor blinks. */
+      .cursor { fill: #f0c040; animation: blink 1.1s steps(2, start) infinite; }
+      @keyframes blink { to { opacity: 0.15; } }
+      @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+    </style>
+  </defs>
+
+  <rect width="900" height="520" rx="14" fill="#141722"/>
+  <rect width="900" height="40" rx="14" fill="#1c2033"/>
+  <rect y="26" width="900" height="14" fill="#1c2033"/>
+  <circle cx="24" cy="20" r="6" fill="#ff5f57"/>
+  <circle cx="44" cy="20" r="6" fill="#febc2e"/>
+  <circle cx="64" cy="20" r="6" fill="#28c840"/>
+  <text x="450" y="25" text-anchor="middle" class="dim" style="font-size:13px">claude · my-python-course</text>
+
+  <g>
+    <text x="32" y="78" class="you">❯ I want to learn Python. I'm starting from scratch.</text>
+  </g>
+
+  <g>
+    <text x="32" y="118" class="good">●</text>
+    <text x="54" y="118" class="tutor">Your Python course is set up. Progress stays on this computer.</text>
+    <text x="54" y="142" class="tutor">Let's begin with the first idea: a <tspan class="code">variable</tspan>.</text>
+
+    <text x="54" y="182" class="tutor">A variable is a name that holds a value, so you can use it later.</text>
+
+    <text x="54" y="222" class="tutor">Picture a box with a sticky note on it. The note says <tspan class="code">age</tspan>, and</text>
+    <text x="54" y="246" class="tutor">inside the box is <tspan class="code">12</tspan>. Read the label, get what's inside.</text>
+
+    <text x="54" y="286" class="tutor">Your turn: after <tspan class="code">name = "Ada"</tspan>, what does <tspan class="code">print(name)</tspan> show?</text>
+  </g>
+
+  <g>
+    <text x="32" y="330" class="you">❯ Ada</text>
+  </g>
+
+  <g>
+    <text x="32" y="370" class="good">●</text>
+    <text x="54" y="370" class="tutor">Exactly. <tspan class="code">name</tspan> is the label, <tspan class="code">"Ada"</tspan> is what's in the box.</text>
+    <text x="54" y="394" class="tutor">I'll bring variables back tomorrow for a quick review.</text>
+  </g>
+
+  <g>
+    <line x1="32" y1="428" x2="868" y2="428" stroke="#2a3050"/>
+    <text x="32" y="458" class="you">❯</text>
+    <rect x="52" y="445" width="9" height="17" class="cursor"/>
+    <text x="74" y="458" class="dim" style="font-size:13px">no commands — just say what you want, for example:</text>
+    <g>
+      <rect x="32" y="476" width="78" height="28" rx="14" fill="#232a45"/><text x="71" y="495" text-anchor="middle" class="chip">simpler</text>
+      <rect x="118" y="476" width="74" height="28" rx="14" fill="#232a45"/><text x="155" y="495" text-anchor="middle" class="chip">deeper</text>
+      <rect x="200" y="476" width="82" height="28" rx="14" fill="#232a45"/><text x="241" y="495" text-anchor="middle" class="chip">quiz me</text>
+      <rect x="290" y="476" width="72" height="28" rx="14" fill="#232a45"/><text x="326" y="495" text-anchor="middle" class="chip">draw it</text>
+      <rect x="370" y="476" width="170" height="28" rx="14" fill="#232a45"/><text x="455" y="495" text-anchor="middle" class="chip">let me explain it back</text>
+      <rect x="548" y="476" width="136" height="28" rx="14" fill="#232a45"/><text x="616" y="495" text-anchor="middle" class="chip">how am I doing?</text>
+      <rect x="692" y="476" width="150" height="28" rx="14" fill="#232a45"/><text x="767" y="495" text-anchor="middle" class="chip">I'm done for today</text>
+    </g>
+  </g>
+</svg>

@@ -1,9 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "claude-teacher",
-  "displayName": "Claude Teacher",
-  "description": "The most attentive AI tutor — teaches any subject by guiding, tracks knowledge gaps, quizzes with spaced repetition, and adapts to your level",
-  "version": "1.10.0",
+  "name": "teacher",
+  "displayName": "Teacher",
+  "description": "A patient personal tutor for Claude Code: explains any subject at your level, lets you do the thinking, quizzes with spaced repetition, and remembers your progress between lessons",
+  "version": "2.0.0",
   "author": {
     "name": "Yaroslav",
     "url": "https://github.com/yarikleto"
@@ -11,5 +11,5 @@
   "homepage": "https://github.com/yarikleto/claude-teacher-plugin#readme",
   "repository": "https://github.com/yarikleto/claude-teacher-plugin",
   "license": "MIT",
-  "keywords": ["education", "teaching", "tutor", "quiz", "learning", "study", "knowledge-tracking", "spaced-repetition", "adaptive-learning", "claude-code", "claude-plugin", "personal-tutor", "cs", "programming"]
+  "keywords": ["education", "teaching", "tutor", "quiz", "learning", "study", "knowledge-tracking", "spaced-repetition", "adaptive-learning", "personal-tutor", "flashcards"]
 }

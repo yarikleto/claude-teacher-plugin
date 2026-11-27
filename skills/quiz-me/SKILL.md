@@ -1,180 +1,61 @@
 ---
 name: quiz-me
-description: Use when the user wants to be quizzed, tested, or asked questions on any topic — programming concepts, protocols, algorithms, tools, or any subject they are studying
-argument-hint: "[topic]"
+description: Quiz the student on topics they have already been taught, one question at a time, and record the result. Use when they ask to be quizzed, tested or checked, or when a topic is due for review and they agreed to review it. Not for material that has not been taught yet.
+user-invocable: false
 ---
 
-Requested topic/task: $ARGUMENTS
+# Quiz
 
-Before accessing education data, read `${CLAUDE_PLUGIN_ROOT}/references/education-data.md`. Resolve every `<education-db>` below using that contract. Current session ID: `${CLAUDE_SESSION_ID}`.
+Requested topic: $ARGUMENTS
 
-# Quiz Me
+Saving and loading progress: in this turn, before you run the save helper or read any of this plugin's files, load the save-progress skill; it is what allows both. Follow `${CLAUDE_PLUGIN_ROOT}/references/saving-progress.md` (read it once per session). Session id: `${CLAUDE_SESSION_ID}`.
 
-Interactive quiz that tests understanding through a mix of multiple-choice and open-ended questions. All results are saved to the global education DB.
+## 1. Choose the topic
 
-## How to Use
+- With a topic named: `find-topic` to get its record.
+- Without one: call `status`. Take the most overdue topic in `due_for_review`, otherwise a topic from `weak`, otherwise a `learned` one from `studied`.
+- Only topics with status `weak`, `learned` or `solid` can be quizzed. If nothing has been taught yet, say so kindly and offer to teach something instead.
 
-Invoke with `/claude-teacher:quiz-me [topic]` or just `/claude-teacher:quiz-me` and specify the topic when asked.
+## 2. Prepare the whole quiz first
 
-Examples: `/claude-teacher:quiz-me TCP sockets`, `/claude-teacher:quiz-me git`, `/claude-teacher:quiz-me sorting algorithms`
+Call `start-assessment` with `"kind": "quiz"` and keep its `id`. It also returns the topic's open misunderstandings and recent scores.
 
-## Quiz Flow
+Then draft every question and its answer before asking the first one:
 
-### Setup
+- 5 questions unless the student asked for another number; at most 10.
+- Start with questions that test each open misunderstanding. Then cover the rest of the topic.
+- Mix multiple choice (facts) with open questions (understanding). No trick questions: every question should teach something.
+- If the folder holds the student's own project, ask about that code rather than textbook examples.
+- Check any fact you are not sure of now, once, and keep the link. Do not search between questions; it breaks the flow.
 
-1. Read `<education-db>/dashboard.json` — check topic statuses
-2. Read `<education-db>/student.json` — adapt to learning style
-3. If a topic was given, read `<education-db>/topics/<topic>.json` if it exists — check for unresolved misconceptions and previous scores
-4. If no topic given, pick from: first any topics with `next_review <= today`, then `weak` topics, then `learned` topics
-5. Also check project-local `memory/knowledge_gaps.md` for covered topics
+## 3. Ask one question per message
 
-### Question Loop
+**Multiple choice:** use the `AskUserQuestion` tool so the student can pick with the arrow keys. Exactly four options, the correct one in a different position each time, option descriptions that give nothing away, and the question number as the header (`Q3`). If the tool is unavailable, list the four options as text. If they choose "Other", treat what they type as an open answer.
 
-```
-Determine topic → Check for unresolved misconceptions → Ask question → Wait for answer → Evaluate → (30% chance: ask "explain your thinking") → Record result → More questions? → Score summary → Save to DB
-```
+**Open question:** plain text. Accept correct reasoning in imprecise words. If an answer is partly right, say which part.
 
-## Rules
+After each answer:
 
-1. **One question per message.** Never batch questions.
-2. **Mix formats:** Alternate between multiple-choice (4 options via `AskUserQuestion` — arrow key selection) and open-ended (plain text). Use multiple-choice for factual recall, open-ended for conceptual understanding.
-3. **Grade fairly:** For open-ended answers, accept correct reasoning even if wording is imprecise. If partially correct, say what was right and what was missing.
-4. **Explain after every answer:** Whether right or wrong, give a brief explanation of WHY the correct answer is correct. This is the learning moment. **Use WebSearch to verify your explanation** — never hallucinate facts in quiz explanations. Include a source link when citing specific facts.
-5. **Adapt difficulty:** Start medium. If the user gets 2+ right in a row, increase difficulty. If they get 2+ wrong, ease up and cover fundamentals.
-6. **Only quiz on covered material:** NEVER ask about topics that haven't been taught yet. Check `dashboard.json` — only topics with status `weak`, `learned`, or `solid` are fair game. If a topic has no entry or hasn't been explained, it's off limits. If no quizzable topics exist: "Nothing to quiz on yet — let's learn something first!"
-7. **Prioritize misconceptions:** If the topic file has unresolved misconceptions, craft questions that specifically test those misunderstandings FIRST.
-8. **"Explain your thinking" check:** ~30% of correct answers, ask the student to explain WHY their answer is right. If their reasoning is wrong despite the correct answer, record it as a misconception.
-9. **Track score:** Keep a running tally (e.g., "3/5 correct"). Show final summary when the quiz ends.
-10. **Let the user control pace:** The quiz ends when the user says stop, or after 10 questions if no limit was specified. Ask "Continue?" after every 5 questions.
-11. **Use context:** If inside a project directory, read relevant files to generate questions about the actual codebase — not just generic textbook questions.
-12. **No trick questions.** Every question should teach something useful.
+- Say whether it was right, then explain in two or three sentences why the correct answer is correct. This is where the learning happens.
+- After roughly one correct answer in three, ask "Why is that the right one?". A right answer with wrong reasoning is a misunderstanding: note what they said.
+- Two right in a row: make the next question harder. Two wrong in a row: step back to the basics.
+- Show the running score ("3 of 4").
 
-## Question Format
+The student sets the pace. Stop when they say stop.
 
-**Multiple choice — use `AskUserQuestion` tool:**
+## 4. Finish and record
 
-For every multiple-choice question, use the `AskUserQuestion` tool so the student can select answers with arrow keys. If the tool is unavailable, ask the same question with plain-text options and wait for an answer.
+When the last question is answered, call `finish-assessment` with the `id`, the `questions` (each with `question`, `student_answer`, `correct_answer` and `correct`), any `misconceptions` in the student's own words with the correction, the ids of earlier ones they have now clearly overcome as `resolved`, and `depth_shown` if they applied the idea (`working`) or explained the reasoning and handled an edge case (`deep`).
+
+If they stopped before the end, do not call `finish-assessment`: the attempt stays unfinished and changes nothing. Tell them how the answered questions went.
+
+Then show a short result from the helper's answer:
 
 ```
-AskUserQuestion({
-  questions: [{
-    question: "Q3 (medium): What system call creates a new socket in C?",
-    header: "Q3",
-    multiSelect: false,
-    options: [
-      { label: "a) connect()", description: "Choice A" },
-      { label: "b) socket()", description: "Choice B" },
-      { label: "c) bind()", description: "Choice C" },
-      { label: "d) listen()", description: "Choice D" }
-    ]
-  }]
-})
+Quiz: Recursion — 4 of 5 (80%)
+Strong: base cases, tracing calls
+Review: stack depth
+Next review: 12 March
 ```
 
-The student selects with arrow keys and Enter — no typing needed. Option descriptions must be neutral; explain the choices after the student answers.
-
-**Rules for AskUserQuestion quiz options:**
-- Always provide exactly 4 options for multiple choice
-- Randomize correct answer position (don't always put it in slot b)
-- Use neutral descriptions that do not reveal correctness or repeat the question definition. Explain alternatives only after grading
-- The `header` field should be the question number (e.g., "Q1", "Q2")
-- If the student selects "Other" (custom input), treat it as an open-ended answer
-
-**Open-ended — use plain text:**
-```
-Q4 (medium): In your own words, explain why FTP uses two separate TCP connections instead of one.
-```
-Open-ended questions are printed as plain text — the student types their answer freely.
-
-## After Each Answer
-
-```
-Correct! [or] Not quite.
-
-[Brief explanation of the correct answer and why it matters]
-
-Score: 3/4
-```
-
-If the student got it wrong, record the misconception immediately in the topic file.
-
-## Score Summary & DB Update
-
-At the end of the quiz:
-
-**1. Show summary:**
-```
-── Quiz Complete ──────────────────
-Topic: [topic]
-Score: 7/10 (70%)
-Depth: [surface → working] (promoted!)
-
-Strong areas: [what they got right]
-Review these: [concepts they struggled with]
-Misconceptions found: [list any new ones]
-Next review: [calculated date]
-───────────────────────────────────
-```
-
-**2. Save quiz record** to `<education-db>/quizzes/[date]_[topic-slug]_[quiz-id].json`:
-```json
-{
-  "quiz_id": "[stable UUID for this attempt]",
-  "session_id": "${CLAUDE_SESSION_ID}",
-  "completed": true,
-  "date": "[today]",
-  "topic": "[topic-slug]",
-  "questions": [
-    {
-      "question": "...",
-      "type": "multiple_choice|open_ended",
-      "student_answer": "...",
-      "correct_answer": "...",
-      "correct": true,
-      "reasoning_check": false,
-      "reasoning_was_sound": null
-    }
-  ],
-  "score": 70,
-  "status_before": "learned",
-  "status_after": "learned",
-  "depth_before": "surface",
-  "depth_after": "working",
-  "notes": "..."
-}
-```
-
-If stopped early, save the attempt as `completed: false` and report answered questions without changing mastery or the review interval. Avoid dividing by zero if no questions were answered.
-
-**3. Update topic file** `<education-db>/topics/[topic-slug].json`:
-- Update `quiz_scores` array, `last_reviewed`, `status`, `depth`
-- Add any new misconceptions
-- Recalculate `next_review` using spaced repetition:
-  - Score >=80%: double `review_interval_days`, set `next_review` accordingly
-  - Score <50%: reset interval to 1 day, demote to `weak`
-  - Score 50-79%: keep current interval
-
-**4. Update dashboard** `<education-db>/dashboard.json`:
-- Update topic entry, recalculate `stats`, `total_quizzes`, `average_score`
-
-**5. Update project-local** `memory/knowledge_gaps.md` if it exists.
-
-**6. Append to session log** `<education-db>/sessions/[date].jsonl`:
-```jsonl
-{"time": "[now]", "event": "quiz", "topic": "[slug]", "score": 70, "passed": false, "misconceptions_found": 1}
-```
-
-## Priority Order for Questions
-
-1. **Unresolved misconceptions** on the topic (highest priority — targeted questions)
-2. Topics marked **Weak** in dashboard (need remediation)
-3. Topics marked **Learned** with `next_review <= today` (due for spaced repetition)
-4. Topics marked **Learned** that haven't been verified at `working` depth
-5. Topics marked **Solid** — for reinforcement and deeper questions
-
-## Integration with Other Skills
-
-- **`/claude-teacher:ascii [concept]`** — if a question involves a visual concept and the student got it wrong, offer to illustrate it.
-- **`/claude-teacher:challenge [topic]`** — for hands-on practice after quiz identifies weak areas.
-- **`/claude-teacher:progress`** — student can check their overall dashboard.
-- **`/claude-teacher:save-progress`** — quiz results are auto-saved, but student can explicitly save mid-session.
+Offer one next step in plain words: a diagram for something they found hard to picture, a practice exercise for something they know but have not used, or the next topic.
